@@ -1,0 +1,18 @@
+{
+  "role": "research",
+  "host": "worldactionmodel.org",
+  "repository": "OpenRGD/worldactionmodel.org",
+  "vercel_project": "worldactionmodel",
+  "owned_routes": [
+    "/",
+    "/architecture/",
+    "/program/",
+    "/governance/"
+  ],
+  "peer_hosts": [
+    "worldactionmodels.org",
+    "wam.run"
+  ],
+  "release_state": "foundation-preview",
+  "indexing": false
+}
