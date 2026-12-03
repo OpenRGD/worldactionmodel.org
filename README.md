@@ -1,10 +1,10 @@
-# worldactionmodel.org — WAM-001B.4A (v0.1.6 candidate)
+# worldactionmodel.org — WAM-001B.4B (v0.1.7 candidate)
 
 **Original research.** Original research hypotheses, architecture, program and governance. This is a standalone foundation preview, not a released product or deployed service. All inherited scientific records are provisional; source and artifact license re-audit remains pending.
 
 ## Original research
 
-See [research record index](docs/research/RESEARCH-INDEX.md) for RQ-001, H-001/A-001, competing H-002 and P-001. The protocol is a draft preregistration candidate; no study or trained/validated research WAM exists yet. W-001/O-001 define a public-fixture forward world and separately expressed reference oracle; run python3 lab/w001/test_conformance.py. C-001/RA-001 add comparator public-fixture prototypes and engineering resource receipts (see lab/comparators/README.md). DC-001/EI-001 add public fixture custody and Linux isolation checks (lab/custody/README.md; Linux x86-64 Landlock ABI >=3 and system libseccomp required for this lab only). No sealed test dataset, independent review or research study training. The site renders the versioned documents locally; no DB or peer build dependency.
+See [research record index](docs/research/RESEARCH-INDEX.md) for RQ-001, H-001/A-001, competing H-002 and P-001. The protocol is a draft preregistration candidate; no study or trained/validated research WAM exists yet. W-001/O-001 define a public-fixture forward world and separately expressed reference oracle; run python3 lab/w001/test_conformance.py. C-001/RA-001 add comparator public-fixture prototypes and engineering resource receipts (see lab/comparators/README.md). DC-001/EI-001 add public fixture custody and Linux isolation checks (lab/custody/README.md; Linux x86-64 Landlock ABI >=3 and system libseccomp required for this lab only). VP-001/RS-001 add development-only capacity/calibration pilot and supervised deadlines (lab/pilot/README.md). No sealed test dataset, independent review or confirmatory study training. The site renders the versioned documents locally; no DB or peer build dependency.
 
 ## Build and validate
 

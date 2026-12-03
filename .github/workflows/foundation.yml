@@ -20,3 +20,5 @@ jobs:
       - run: python3 lab/comparators/test_comparators.py
       - run: python3 lab/comparators/benchmark.py
       - run: python3 lab/custody/test_custody.py
+      - run: python3 lab/pilot/test_pilot.py
+      - run: python3 lab/pilot/run.py
