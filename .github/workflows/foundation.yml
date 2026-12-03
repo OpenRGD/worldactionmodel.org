@@ -16,3 +16,4 @@ jobs:
           node-version: "22"
       - run: node --version && python3 --version
       - run: npm test
+      - run: python3 lab/w001/test_conformance.py

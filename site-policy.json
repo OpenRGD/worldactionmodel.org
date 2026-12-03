@@ -12,7 +12,9 @@
     "/research/h-001/",
     "/research/h-002/",
     "/research/p-001/",
-    "/research/sources/"
+    "/research/sources/",
+    "/research/w-001/",
+    "/research/o-001/"
   ],
   "peer_hosts": [
     "worldactionmodels.org",
