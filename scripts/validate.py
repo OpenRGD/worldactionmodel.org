@@ -60,7 +60,7 @@ require(not (root/'contracts').exists() and not (root/'registry.json').exists(),
 print(f'PASS {host}: {len(seen)} owned pages, unique canonical/title/description/body, valid internal links, 2 peer references, noindex, standalone build, role boundaries.')
 
 # Candidate research documents are rendered from local immutable-version paths.
-records={'h-001':'H-001-v0.1.0.md','h-002':'H-002-v0.1.0.md','p-001':'P-001-v0.1.0.md','sources':'SOURCES-v0.1.0.md','w-001':'W-001-v0.1.0.md','o-001':'O-001-v0.1.0.md'}
+records={'h-001':'H-001-v0.1.0.md','h-002':'H-002-v0.1.0.md','p-001':'P-001-v0.1.0.md','sources':'SOURCES-v0.1.0.md','w-001':'W-001-v0.1.0.md','o-001':'O-001-v0.1.0.md','c-001':'C-001-v0.1.0.md','ra-001':'RA-001-v0.1.0.md'}
 for slug,filename in records.items():
  source=root/'docs'/'research'/'RQ-001'/filename
  served=dist/'research'/'records'/filename
@@ -72,7 +72,11 @@ for slug,filename in records.items():
 require('NOT registered, started, implemented or executed' in (dist/'research'/'p-001'/'index.html').read_text(encoding='utf-8'),'Protocol status missing')
 require('no study registered or started' in (dist/'research'/'index.html').read_text(encoding='utf-8'),'Index evidence status missing')
 require(all(rule['source']=='/(.*)' for rule in config['headers']),'Noindex header must cover all routes and record files')
-print('PASS research: 6 exact versioned source records, competing hypothesis, preregistration disclaimer, passive pages, global noindex header.')
+print('PASS research: 8 exact versioned source records, competing hypothesis, preregistration disclaimer, passive pages, global noindex header.')
 
 require(not (dist/'lab').exists() and not list(dist.rglob('*.py')),'Conformance implementation must not ship to static site')
 print('PASS research: world/oracle specifications, no executable lab output.')
+
+require('No trained or validated research WAM' in (dist/'research'/'index.html').read_text(encoding='utf-8'),'Fixture maturity disclaimer')
+require(not list(dist.rglob('*.json')),'No artifact or resource receipts in static output')
+print('PASS research: comparator/accounting documents, no executable code, artifact or receipt served.')
