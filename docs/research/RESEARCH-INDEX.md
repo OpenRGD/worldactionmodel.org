@@ -1,5 +1,5 @@
-# Original research record index — 0.5.0
-Date: 2026-12-03. WAM-001B.4B. Documentary, public-fixture and exploratory development candidate only.
+# Original research record index — 0.6.0
+Date: 2026-12-03. WAM-001B.4C.1. Design-only protocol revision; previous public-fixture and exploratory development records remain historical.
 RQ-001 — bounded decision advantage under partial observability.
 - [H-001 v0.1.0](RQ-001/H-001-v0.1.0.md): predictive advantage; A-001 architecture candidate included.
 - [H-002 v0.1.0](RQ-001/H-002-v0.1.0.md): direct selection sufficiency; competing, not a revision of H-001.
@@ -12,6 +12,9 @@ RQ-001 — bounded decision advantage under partial observability.
 - [EI-001 v0.1.0](RQ-001/EI-001-v0.1.0.md): evaluator isolation and local prediction commitment.
 - [VP-001 v0.1.0](RQ-001/VP-001-v0.1.0.md): development-only capacity, cross-fitting and calibration pilot.
 - [RS-001 v0.1.0](RQ-001/RS-001-v0.1.0.md): supervised external deadline and pilot accounting.
+- [H-001 v0.1.1](RQ-001/H-001-v0.1.1.md): proposed documentary clarification, not adopted; no change to hypothesis claim.
+- [P-001 v0.2.0](RQ-001/P-001-v0.2.0.md): design-only successor candidate, targets proposed H-001 v0.1.1 and unchanged H-002 v0.1.0; not frozen or registered.
+- [FR-001 v0.1.0](RQ-001/FR-001-v0.1.0.md): readiness review, pilot diagnostics and outstanding gates; FREEZE_BLOCKED.
 - [Sources v0.1.0](RQ-001/SOURCES-v0.1.0.md): background only, no empirical evidence for H-001/H-002.
 Lifecycle: hypothesis candidate, architecture design candidate, protocol draft; public-fixture world/oracle reference implemented, comparator public-fixture prototypes implemented, no trained/validated research WAM, study not started, hypothesis evidence absent, conclusions absent, owner and scientific review pending. No database or publication state inferred from Git commit.
 Roadmap: R0 formalize hypothesis, generator and protocol freeze; R1 offline evaluator isolation and experiment only after registration gate; R2 independently reviewed simulation and perturbation tests; R3 integration proposal only with separate operational authority. No model admission, runtime, robot actuation or live connection.
@@ -27,3 +30,5 @@ B.4B preserves earlier records. Public development fit/assessment diagnostics do
 
 
 SYNC-01A.5: the shared-store proposal was reconciled with the original research documents at immutable commit 0da5915f117776923255729ea49dacfd92f8785c. This note changes the future data-model mapping only; RQ-001, H-001, H-002, P-001, VP-001 and all prior scientific source revisions, pilot implementations and outputs remain unchanged. No scientific registration, study start, evidence admission, hypothesis decision, independent review, execution or release has occurred. Shared-store acceptance and authorization remain pending.
+
+SYNC-01B / B.4C.1: local successor records only; no old scientific source or lab changed, no shared source-map repin or DB/contract change. One shared future study, exact distinct target rules, no pilot promotion. Adoption, independent review, data/custody, analysis, comparator/calibration and resource gates pending. No freeze, registration, start or confirmatory dataset.

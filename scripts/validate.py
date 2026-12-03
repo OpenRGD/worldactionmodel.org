@@ -60,19 +60,20 @@ require(not (root/'contracts').exists() and not (root/'registry.json').exists(),
 print(f'PASS {host}: {len(seen)} owned pages, unique canonical/title/description/body, valid internal links, 2 peer references, noindex, standalone build, role boundaries.')
 
 # Candidate research documents are rendered from local immutable-version paths.
-records={'h-001':'H-001-v0.1.0.md','h-002':'H-002-v0.1.0.md','p-001':'P-001-v0.1.0.md','sources':'SOURCES-v0.1.0.md','w-001':'W-001-v0.1.0.md','o-001':'O-001-v0.1.0.md','c-001':'C-001-v0.1.0.md','ra-001':'RA-001-v0.1.0.md','dc-001':'DC-001-v0.1.0.md','ei-001':'EI-001-v0.1.0.md','vp-001':'VP-001-v0.1.0.md','rs-001':'RS-001-v0.1.0.md'}
+records={'h-001':'H-001-v0.1.0.md','h-002':'H-002-v0.1.0.md','p-001':'P-001-v0.1.0.md','sources':'SOURCES-v0.1.0.md','w-001':'W-001-v0.1.0.md','o-001':'O-001-v0.1.0.md','c-001':'C-001-v0.1.0.md','ra-001':'RA-001-v0.1.0.md','dc-001':'DC-001-v0.1.0.md','ei-001':'EI-001-v0.1.0.md','vp-001':'VP-001-v0.1.0.md','rs-001':'RS-001-v0.1.0.md','h-001/v0.1.1':'H-001-v0.1.1.md','p-001/v0.2.0':'P-001-v0.2.0.md','freeze-readiness':'FR-001-v0.1.0.md'}
 for slug,filename in records.items():
  source=root/'docs'/'research'/'RQ-001'/filename
  served=dist/'research'/'records'/filename
  require(source.read_bytes()==served.read_bytes(),f'Document source mismatch {filename}')
  html=(dist/'research'/slug/'index.html').read_text(encoding='utf-8')
  require('No execution authority, validated model or experimental result.' in html,f'Missing disclaimer {slug}')
- require('/research/records/'+filename in html and 'v0.1.0' in html,f'Missing exact revision link {slug}')
+ version=filename.removesuffix('.md').rsplit('-',1)[1]
+ require('/research/records/'+filename in html and (' / '+version+'</p>') in html,f'Missing exact revision link {slug}')
  require('<script' not in html.lower() and '<form' not in html.lower(),f'Unexpected active content {slug}')
 require('NOT registered, started, implemented or executed' in (dist/'research'/'p-001'/'index.html').read_text(encoding='utf-8'),'Protocol status missing')
 require('no study registered or started' in (dist/'research'/'index.html').read_text(encoding='utf-8'),'Index evidence status missing')
 require(all(rule['source']=='/(.*)' for rule in config['headers']),'Noindex header must cover all routes and record files')
-print('PASS research: 12 exact versioned source records, competing hypothesis, preregistration disclaimer, passive pages, global noindex header.')
+print('PASS research: 15 exact versioned source records, competing hypothesis, preregistration disclaimer, passive pages, global noindex header.')
 
 require(not (dist/'lab').exists() and not list(dist.rglob('*.py')),'Conformance implementation must not ship to static site')
 print('PASS research: world/oracle specifications, no executable lab output.')
@@ -87,3 +88,21 @@ print('PASS research: custody/isolation documents only; no datasets or execution
 
 require('not confirmatory evidence' in (dist/'research'/'index.html').read_text(encoding='utf-8'),'Pilot maturity disclaimer')
 print('PASS research: development pilot and deadline documents only; no artifacts or results served.')
+
+# Local source preservation regression only; not a shared contract/pin or freeze engine.
+historical_blobs={"C-001-v0.1.0.md":"b87ec66cc9db1e162df7937e20da15b884ba2e6f","DC-001-v0.1.0.md":"3cccf9e100606a80170440fd30da8159fab65cdd","EI-001-v0.1.0.md":"2cee2383a3b18cfa4cc6d5cef5692bcf6482f536","H-001-v0.1.0.md":"0324b144e992cbc647dfe57bbc0d6756c2d4df2a","H-002-v0.1.0.md":"0a934620be8e28b9b5b6b93a28a4a52386533fca","O-001-v0.1.0.md":"2f41e4f1fff8eed1118c1dfe504e0b361bd8c350","P-001-v0.1.0.md":"d535a81e19db4d4a77d0d16955ef7d36ac43af91","RA-001-v0.1.0.md":"bd1a5fba9b65ae056ac2362116c495c230cc3016","RS-001-v0.1.0.md":"2c2c762c70c0d3ae796594c136f23327d995eccd","SOURCES-v0.1.0.md":"9c96dc77431667a765e57e7a664aba24869920d2","VP-001-v0.1.0.md":"2cdf3ba635b07be64e50d3f0908087a903de0e6f","W-001-v0.1.0.md":"8f9e20e00448368f6acb31234a5c468417ef0147"}
+for filename,expected in historical_blobs.items():
+ raw=(root/'docs'/'research'/'RQ-001'/filename).read_bytes()
+ actual=hashlib.sha1(b'blob '+str(len(raw)).encode('ascii')+b'\0'+raw).hexdigest()
+ require(actual==expected,f'Historical source changed since SYNC-01B: {filename}')
+p2=(dist/'research'/'p-001'/'v0.2.0'/'index.html').read_text(encoding='utf-8')
+h11=(dist/'research'/'h-001'/'v0.1.1'/'index.html').read_text(encoding='utf-8')
+fr=(dist/'research'/'freeze-readiness'/'index.html').read_text(encoding='utf-8')
+require('NOT FROZEN, REGISTERED OR STARTED' in p2 and 'H-001 v0.1.1' in p2 and 'H-002 v0.1.0' in p2,'Candidate targets/status')
+require('not adopted' in h11.lower() and 'P-001 v0.2.0' in h11,'Clarification status/back-reference')
+for marker in ('FREEZE_BLOCKED','REGISTRATION_NOT_AUTHORIZED','STUDY_NOT_STARTED','CONFIRMATORY_DATA_NOT_GENERATED'):
+ require(marker in fr,f'Missing readiness blocker {marker}')
+require('/research/p-001/v0.2.0/' in (dist/'research'/'p-001'/'index.html').read_text(encoding='utf-8'),'Historical successor link')
+require('/research/h-001/v0.1.1/' in (dist/'research'/'h-001'/'index.html').read_text(encoding='utf-8'),'Historical hypothesis successor link')
+require('/research/p-001/' in p2 and '/research/h-001/' in h11,'Historical provenance links')
+print('PASS protocol design: 12 historical scientific blobs preserved; 3 new documentary candidates; exact target/status links; freeze, registration and study blocked.')
