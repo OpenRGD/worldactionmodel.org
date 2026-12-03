@@ -24,3 +24,5 @@ jobs:
       - run: python3 lab/pilot/run.py
       - run: python3 lab/remediation/test_remediation.py
       - run: python3 lab/remediation/run.py
+      - run: python3 lab/efficiency/test_efficiency.py
+      - run: python3 lab/efficiency/run.py

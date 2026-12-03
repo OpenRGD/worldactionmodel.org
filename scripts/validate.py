@@ -60,7 +60,7 @@ require(not (root/'contracts').exists() and not (root/'registry.json').exists(),
 print(f'PASS {host}: {len(seen)} owned pages, unique canonical/title/description/body, valid internal links, 2 peer references, noindex, standalone build, role boundaries.')
 
 # Candidate research documents are rendered from local immutable-version paths.
-records={'h-001':'H-001-v0.1.0.md','h-002':'H-002-v0.1.0.md','p-001':'P-001-v0.1.0.md','sources':'SOURCES-v0.1.0.md','w-001':'W-001-v0.1.0.md','o-001':'O-001-v0.1.0.md','c-001':'C-001-v0.1.0.md','ra-001':'RA-001-v0.1.0.md','dc-001':'DC-001-v0.1.0.md','ei-001':'EI-001-v0.1.0.md','vp-001':'VP-001-v0.1.0.md','rs-001':'RS-001-v0.1.0.md','h-001/v0.1.1':'H-001-v0.1.1.md','p-001/v0.2.0':'P-001-v0.2.0.md','freeze-readiness':'FR-001-v0.1.0.md','prd-001':'PRD-001-v0.1.0.md'}
+records={'h-001':'H-001-v0.1.0.md','h-002':'H-002-v0.1.0.md','p-001':'P-001-v0.1.0.md','sources':'SOURCES-v0.1.0.md','w-001':'W-001-v0.1.0.md','o-001':'O-001-v0.1.0.md','c-001':'C-001-v0.1.0.md','ra-001':'RA-001-v0.1.0.md','dc-001':'DC-001-v0.1.0.md','ei-001':'EI-001-v0.1.0.md','vp-001':'VP-001-v0.1.0.md','rs-001':'RS-001-v0.1.0.md','h-001/v0.1.1':'H-001-v0.1.1.md','p-001/v0.2.0':'P-001-v0.2.0.md','freeze-readiness':'FR-001-v0.1.0.md','prd-001':'PRD-001-v0.1.0.md','peu-001':'PEU-001-v0.1.0.md'}
 for slug,filename in records.items():
  source=root/'docs'/'research'/'RQ-001'/filename
  served=dist/'research'/'records'/filename
@@ -73,7 +73,7 @@ for slug,filename in records.items():
 require('NOT registered, started, implemented or executed' in (dist/'research'/'p-001'/'index.html').read_text(encoding='utf-8'),'Protocol status missing')
 require('no study registered or started' in (dist/'research'/'index.html').read_text(encoding='utf-8'),'Index evidence status missing')
 require(all(rule['source']=='/(.*)' for rule in config['headers']),'Noindex header must cover all routes and record files')
-print('PASS research: 16 exact versioned source records, competing hypothesis, preregistration disclaimer, passive pages, global noindex header.')
+print('PASS research: 17 exact versioned source records, competing hypothesis, preregistration disclaimer, passive pages, global noindex header.')
 
 require(not (dist/'lab').exists() and not list(dist.rglob('*.py')),'Conformance implementation must not ship to static site')
 print('PASS research: world/oracle specifications, no executable lab output.')
@@ -113,3 +113,9 @@ for f,expected in {'FR-001-v0.1.0.md':'c0a1f39169a5d89f190d5d8ae49dacd0d8f58f69'
  raw=(root/'docs'/'research'/'RQ-001'/f).read_bytes()
  require(hashlib.sha1(b'blob '+str(len(raw)).encode('ascii')+b'\0'+raw).hexdigest()==expected,'Historical readiness document changed: '+f)
 print('PASS remediation: prior 15 scientific blobs preserved; static candidate only; freeze remains blocked.')
+
+peu=(dist/'research'/'peu-001'/'index.html').read_text(encoding='utf-8')
+require('FREEZE BLOCKED' in peu and 'development-only' in peu.lower(),'Efficiency maturity status')
+f=root/'docs'/'research'/'RQ-001'/'PRD-001-v0.1.0.md';raw=f.read_bytes()
+require(hashlib.sha1(b'blob '+str(len(raw)).encode('ascii')+b'\0'+raw).hexdigest()=='a77b0deb24b9bf51d8f8752cdb4d3baf6c2c701c','Historical PRD changed')
+print('PASS efficiency: 16 historical scientific blobs preserved; static development candidate only; freeze blocked.')

@@ -24,7 +24,8 @@
     "/research/h-001/v0.1.1/",
     "/research/p-001/v0.2.0/",
     "/research/freeze-readiness/",
-    "/research/prd-001/"
+    "/research/prd-001/",
+    "/research/peu-001/"
   ],
   "peer_hosts": [
     "worldactionmodels.org",
