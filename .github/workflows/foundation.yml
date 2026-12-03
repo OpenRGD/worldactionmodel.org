@@ -22,3 +22,5 @@ jobs:
       - run: python3 lab/custody/test_custody.py
       - run: python3 lab/pilot/test_pilot.py
       - run: python3 lab/pilot/run.py
+      - run: python3 lab/remediation/test_remediation.py
+      - run: python3 lab/remediation/run.py
