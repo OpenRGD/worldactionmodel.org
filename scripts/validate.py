@@ -58,3 +58,18 @@ require(cross==set(policy['peer_hosts']),'Missing peer reference')
 require('not a released model' in (dist/'index.html').read_text(),'Research disclaimer missing')
 require(not (root/'contracts').exists() and not (root/'registry.json').exists(),'Foreign ownership')
 print(f'PASS {host}: {len(seen)} owned pages, unique canonical/title/description/body, valid internal links, 2 peer references, noindex, standalone build, role boundaries.')
+
+# Candidate research documents are rendered from local immutable-version paths.
+records={'h-001':'H-001-v0.1.0.md','h-002':'H-002-v0.1.0.md','p-001':'P-001-v0.1.0.md','sources':'SOURCES-v0.1.0.md'}
+for slug,filename in records.items():
+ source=root/'docs'/'research'/'RQ-001'/filename
+ served=dist/'research'/'records'/filename
+ require(source.read_bytes()==served.read_bytes(),f'Document source mismatch {filename}')
+ html=(dist/'research'/slug/'index.html').read_text(encoding='utf-8')
+ require('No execution authority, validated model or experimental result.' in html,f'Missing disclaimer {slug}')
+ require('/research/records/'+filename in html and 'v0.1.0' in html,f'Missing exact revision link {slug}')
+ require('<script' not in html.lower() and '<form' not in html.lower(),f'Unexpected active content {slug}')
+require('NOT registered, started, implemented or executed' in (dist/'research'/'p-001'/'index.html').read_text(encoding='utf-8'),'Protocol status missing')
+require('no study registered or started' in (dist/'research'/'index.html').read_text(encoding='utf-8'),'Index evidence status missing')
+require(all(rule['source']=='/(.*)' for rule in config['headers']),'Noindex header must cover all routes and record files')
+print('PASS research: 4 exact versioned source records, competing hypothesis, preregistration disclaimer, passive pages, global noindex header.')

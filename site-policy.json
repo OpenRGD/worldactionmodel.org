@@ -7,7 +7,12 @@
     "/",
     "/architecture/",
     "/program/",
-    "/governance/"
+    "/governance/",
+    "/research/",
+    "/research/h-001/",
+    "/research/h-002/",
+    "/research/p-001/",
+    "/research/sources/"
   ],
   "peer_hosts": [
     "worldactionmodels.org",

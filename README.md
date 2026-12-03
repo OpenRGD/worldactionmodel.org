@@ -1,6 +1,10 @@
-# worldactionmodel.org — WAM-001A.3 (v0.1.2)
+# worldactionmodel.org — WAM-001B.1 (v0.1.3 candidate)
 
 **Original research.** Original research hypotheses, architecture, program and governance. This is a standalone foundation preview, not a released product or deployed service. All inherited scientific records are provisional; source and artifact license re-audit remains pending.
+
+## Original research
+
+See [research record index](docs/research/RESEARCH-INDEX.md) for RQ-001, H-001/A-001, competing H-002 and P-001. The protocol is a draft preregistration candidate; no study or model exists yet. The site renders the versioned documents locally; no DB or peer build dependency.
 
 ## Build and validate
 
