@@ -19,3 +19,4 @@ jobs:
       - run: python3 lab/w001/test_conformance.py
       - run: python3 lab/comparators/test_comparators.py
       - run: python3 lab/comparators/benchmark.py
+      - run: python3 lab/custody/test_custody.py

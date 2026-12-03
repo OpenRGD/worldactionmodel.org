@@ -16,7 +16,9 @@
     "/research/w-001/",
     "/research/o-001/",
     "/research/c-001/",
-    "/research/ra-001/"
+    "/research/ra-001/",
+    "/research/dc-001/",
+    "/research/ei-001/"
   ],
   "peer_hosts": [
     "worldactionmodels.org",
