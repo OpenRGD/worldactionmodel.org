@@ -70,7 +70,8 @@ def fit(arm,variant,groups,seed=0):
             a["members"].append({"transition":w,"residuals":bank})
         else:
             if set(oof)!=set(keys):raise AssertionError("OOF coverage")
-            terminal=[r for _ in keys for r in oof[keys[rng.randrange(len(keys))]]]
+            terminal_rng=random.Random(ms)
+            terminal=[r for _ in keys for r in oof[keys[terminal_rng.randrange(len(keys))]]]
             a["members"].append({"one":w,"head":b.fit_linear(terminal,ms+1000)})
     return a,receipt
 def predict(a,view):

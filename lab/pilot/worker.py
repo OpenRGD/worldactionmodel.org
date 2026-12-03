@@ -4,6 +4,7 @@ import sys
 import time
 import json
 import resource
+sys.path[:]=[os.path.dirname(os.path.abspath(__file__))]+sys.path
 import sandbox_entry as policy
 def main():
     stage=os.path.dirname(os.path.abspath(__file__))

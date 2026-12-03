@@ -42,7 +42,7 @@ def run():
     raw,sha,bundles=data.build();groups=data.training(raw,sha,bundles)
     overlap=data.audit(raw,sha,bundles)
     prior=sum(r["hit"] for g in groups for r in g["rows"])/sum(len(g["rows"]) for g in groups)
-    header={"kind":"public_development_only","manifest_sha256":sha,"families":{k:len(v) for k,v in data.plan().items()},"snapshots":{k:len(v)*2 for k,v in data.plan().items()},"branch_outcomes":sum(len(data.open_bundle(raw,sha,bundles,k,"labels")) for k in data.PHASES)*27*data.DRAWS,"training_prior":prior,"overlap":overlap["counts"],"overlap_requires_review":overlap["requires_review"],"python":platform.python_version(),"machine":platform.machine(),"affinity":sorted(os.sched_getaffinity(0)),"seed":0}
+    header={"kind":"public_development_only","manifest_sha256":sha,"families":{k:len(v) for k,v in data.plan().items()},"snapshots":{k:len(v)*2 for k,v in data.plan().items()},"branch_outcomes":sum(len(v)*2 for v in data.plan().values())*27*data.DRAWS,"training_prior":prior,"overlap":overlap["counts"],"overlap_requires_review":overlap["requires_review"],"python":platform.python_version(),"machine":platform.machine(),"affinity":sorted(os.sched_getaffinity(0)),"seed":0}
     # Header uses counts only; no per-example labels are emitted.
     print("PILOT_HEADER "+d.dump(header).decode(),flush=True)
     for arm in b.ARMS:
