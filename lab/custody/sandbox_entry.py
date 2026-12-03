@@ -48,11 +48,11 @@ def restrict(stage):
         os.close(fd);os.close(rules)
     # Default deny; socket, clone, exec, ptrace, process_vm, io_uring absent.
     allow="""read write close fstat newfstatat statx lseek mmap mprotect munmap brk
-    rt_sigaction rt_sigprocmask rt_sigreturn sigaltstack ioctl pread64 access faccessat
-    faccessat2 openat readlink readlinkat getdents64 getcwd fcntl futex getrandom
+    rt_sigaction rt_sigprocmask rt_sigreturn sigaltstack pread64 access faccessat
+    faccessat2 openat readlink readlinkat getdents64 getcwd futex getrandom
     clock_gettime gettimeofday time sched_getaffinity getpid gettid getuid geteuid
     getgid getegid exit exit_group uname madvise mremap restart_syscall getrusage
-    getrlimit prlimit64""".split()
+    getrlimit""".split()
     ctx=SC.seccomp_init(0x00050000|errno.EPERM)
     if not ctx:raise RuntimeError("seccomp init")
     try:
@@ -79,12 +79,21 @@ def probe(p,stage):
         with open(path,"rb") as f:return f.read()
     def write(path):
         with open(path,"wb") as f:f.write(b"BAD")
+    def fork_probe():
+        pid=os.fork()
+        if pid==0:os._exit(0)
+        return pid
     result={
       "outside_read":blocked(lambda:read(outside)),
       "symlink_read":blocked(lambda:read(os.path.join(stage,"escape"))),
       "outside_write":blocked(lambda:write(outside)),
       "stage_write":blocked(lambda:write(os.path.join(stage,"new"))),
       "proc_read":blocked(lambda:read("/proc/self/environ")),
+      "oracle_source_read":blocked(lambda:read(p["oracle_path"])),
+      "socketpair":blocked(lambda:socket.socketpair()),
+      "fork":blocked(fork_probe),
+      "prlimit":blocked(lambda:resource.prlimit(0,resource.RLIMIT_NOFILE)),
+      "chmod":blocked(lambda:os.chmod(os.path.join(stage,"model.py"),0o600)),
       "socket":blocked(lambda:socket.socket(socket.AF_INET,socket.SOCK_STREAM)),
       "spawn":blocked(lambda:subprocess.run(["/bin/true"],check=True)),
       "exec":blocked(lambda:os.execve("/bin/true",["true"],{})),

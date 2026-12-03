@@ -73,9 +73,9 @@ class CustodyTests(unittest.TestCase):
         try:r=e.launch("probe",{})
         finally:os.environ.pop("WAM_PRIVATE_CANARY",None)
         self.assertEqual(r["kind"],"ok")
-        self.assertEqual(len(r["result"]),11)
+        self.assertEqual(len(r["result"]),16)
         self.assertTrue(all(r["result"].values()),r["result"])
-        print("PASS Linux isolation probes 11/11; Landlock ABI="+str(r["abi"]))
+        print("PASS Linux isolation probes 16/16; Landlock ABI="+str(r["abi"]))
     def test_06_supervisor_timeout(self):
         self.assertEqual(e.launch("hang",{},timeout=.15),{"kind":"timeout"})
         self.assertEqual(e.launch("probe",{})["kind"],"ok")

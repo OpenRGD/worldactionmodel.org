@@ -59,7 +59,7 @@ def launch(mode,payload,timeout=3.0):
         canary=root/"private-canary";canary.write_bytes(b"PUBLIC FIXTURE CANARY")
         if mode=="probe":
             (stage/"escape").symlink_to(canary)
-            raw=d.dump({"outside":str(canary)})
+            raw=d.dump({"outside":str(canary),"oracle_path":str(d.ROOT/"lab/w001/oracle.py")})
         stage.chmod(0o500)
         try:
             with tempfile.TemporaryFile() as stdout,tempfile.TemporaryFile() as stderr:
