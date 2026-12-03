@@ -7,7 +7,7 @@ import pilot_model as p
 import risk
 import compute as c
 import fit
-import supervised as s
+import peu_supervised as s
 class Efficiency(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -61,6 +61,7 @@ class Efficiency(unittest.TestCase):
         with self.assertRaises(ValueError):s.admit(bad)
         self.assertTrue(all(r["fallback"] or (r["rows"]>=64 and r["families"]>=2) for member in self.receipt["context_support"] for rows in member.values() for r in rows))
     def test_06_isolated_deadline(self):
+        self.assertTrue(s.__file__.endswith('/efficiency/peu_supervised.py'))
         self.assertEqual(s.launch("hang",deadline_ms=100)["status"],"timeout")
         result=s.launch("pooled",self.a,self.view)
         self.assertEqual(result["status"],"ok")

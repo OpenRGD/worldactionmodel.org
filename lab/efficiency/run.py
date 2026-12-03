@@ -7,7 +7,7 @@ import model as b
 import pilot_model as p
 import risk
 import compute as c
-import supervised as s
+import peu_supervised as s
 import supervisor as rs
 import diagnostics as diag
 MODES=("pooled","context","direct")

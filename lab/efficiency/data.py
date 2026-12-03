@@ -29,7 +29,7 @@ def plan():
     return out
 def source_hashes():
     inherited=("lab/custody/dataset.py","lab/custody/evaluator.py","lab/custody/sandbox_entry.py","lab/w001/world.py","lab/w001/oracle.py","lab/comparators/model.py","lab/comparators/fixtures.py","lab/pilot/pilot_data.py","lab/pilot/pilot_model.py","lab/pilot/supervisor.py","lab/pilot/metrics.py","lab/remediation/development.py","lab/remediation/risk.py","lab/remediation/diagnostics.py")
-    local=tuple("lab/efficiency/"+p for p in ("data.py","compute.py","fit.py","fit_worker.py","worker.py","supervised.py","run.py"))
+    local=tuple("lab/efficiency/"+p for p in ("data.py","compute.py","fit.py","fit_worker.py","worker.py","peu_supervised.py","run.py"))
     return {p:d.digest((ROOT/p).read_bytes()) for p in inherited+local}
 def build():
     pl=plan();bundles={}
