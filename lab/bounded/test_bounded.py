@@ -45,7 +45,7 @@ class Bounded(unittest.TestCase):
                     a,receipt=t.fit(st,arm,seed)
                     self.assertEqual(d.dump(a),d.dump(expected));self.assertEqual(receipt,fold)
                     self.assertLessEqual(st.index_bytes,3*st.rows*4)
-                    self.assertEqual(st.metrics()["feature_rows_materialized_at_once"],1)
+                    self.assertEqual(st.metrics()["active_feature_rows_per_update"],1)
                     if arm=="A-001":self.assertLess(st.residual_evals,receipt["oof_rows"])
     def test_05_frame_bounds(self):
         self.assertEqual(wire.read(io.BytesIO(wire.frame(b"{}"))),b"{}")
@@ -77,7 +77,25 @@ class Bounded(unittest.TestCase):
             self.assertEqual(s.decide(self.views[0])["status"],"ok")
             self.assertEqual(s.decide(self.views[1],ordinal=1)["status"],"invalid")
         with r.Resident(self.a,"direct") as s:self.assertEqual(s.decide(self.views[0])["status"],"ok")
-    def test_08_local_caps(self):
+    def test_08_immutable_admission_and_session_cap(self):
+        a=copy.deepcopy(self.a);cal={"slope":1.,"offset":0.}
+        expected=d.dump(c.predict(a,self.views[0],cal,"direct")[0])
+        with r.Resident(a,"direct",cal) as session:
+            a["risk_heads"][0][0]+=100
+            cal["offset"]=2.
+            for _ in range(r.MAX_REQUESTS):
+                result=session.decide(self.views[0])
+                self.assertEqual(result["status"],"ok")
+                self.assertEqual(d.dump(result["result"]["prediction"]),expected)
+                self.assertEqual(result["actual_tx_bytes"],result["request_bytes"])
+                self.assertEqual(result["actual_rx_bytes"],result["response_bytes"])
+            with self.assertRaises(RuntimeError):session.decide(self.views[0])
+            self.assertTrue(session.dead)
+        m=session.summary()
+        self.assertEqual(m["actual_tx_bytes"],m["init_bytes"]+m["request_bytes"])
+        self.assertEqual(m["actual_rx_bytes"],m["init_response_bytes"]+m["response_bytes"])
+        self.assertTrue(m["reaped"])
+    def test_09_local_caps(self):
         self.assertEqual(t.MAX_ROWS*t.RECORD.size,196992000)
         self.assertLessEqual(t.MAX_ROWS*t.RECORD.size,t.MAX_SPOOL)
         self.assertEqual(t.MAX_INDEX*4,24883200)

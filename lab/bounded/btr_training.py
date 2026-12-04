@@ -56,7 +56,7 @@ class Store:
         self.index_allocated=max(self.index_allocated,sys.getsizeof(v))
         return v
     def metrics(self):
-        return {"rows":self.rows,"families":len(self.spans),"snapshots":len(self.hs),"spool_bytes":self.bytes,"input_bytes":self.input_bytes,"input_sha256":self.input_hash.hexdigest(),"index_bytes_peak":self.index_bytes,"index_allocated_peak":self.index_allocated,"feature_dim_peak":self.feature_dim,"feature_rows_materialized_at_once":1,"sampled_residual_evaluations":self.residual_evals}
+        return {"rows":self.rows,"families":len(self.spans),"snapshots":len(self.hs),"spool_bytes":self.bytes,"input_bytes":self.input_bytes,"input_sha256":self.input_hash.hexdigest(),"index_bytes_peak":self.index_bytes,"index_allocated_peak":self.index_allocated,"feature_dim_peak":self.feature_dim,"active_feature_rows_per_update":1,"sampled_residual_evaluations":self.residual_evals}
 class Rows:
     def __init__(self,store,spans):
         self.store=store;self.spans=spans;self.ends=[];n=0

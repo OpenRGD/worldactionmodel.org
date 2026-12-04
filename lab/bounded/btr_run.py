@@ -44,14 +44,16 @@ def bench(a,views,mode):
                 if q["status"]=="ok":
                     if d.dump(q["result"]["prediction"])!=refs[i]:raise AssertionError("resident prediction drift")
                     parity+=1
-            q=peu.launch(mode,a,v,cal);fresh.append(q)
-            if q["status"]=="ok":
-                if d.dump(q["result"]["prediction"])!=refs[i]:raise AssertionError("fresh prediction drift")
-                fresh_parity+=1
+    # Separate sessions; no fresh worker concurrently alive during resident RSS samples.
+    for i,v in enumerate(views):
+        q=peu.launch(mode,a,v,cal);fresh.append(q)
+        if q["status"]=="ok":
+            if d.dump(q["result"]["prediction"])!=refs[i]:raise AssertionError("fresh prediction drift")
+            fresh_parity+=1
     # Unattempted requests after fatal failure separately retained, not zero-latency samples.
     attempted=[r for r in rows if r["status"]!="unavailable"]
     res=latency(attempted);res.update({"scheduled":len(views),"unavailable":len(rows)-len(attempted),"parity":parity,"parent_cpu_ns":sum(r["parent_cpu_ns"] for r in warm+rows),"worker_cpu_ns":sum(r["worker_cpu_ns"] for r in warm+rows),"imputed":sum(r["cpu_imputed"] for r in warm+rows),"session":session.summary(),"warmup":latency(warm)})
-    cold=latency(fresh);cold.update({"parity":fresh_parity,"cold_p95_ms":rs.nearest([r["cold_ns"]/1e6 for r in fresh],.95),"artifact_payload_bytes":len(d.dump(a))*len(fresh),"worker_cpu_ns":sum(r["result"]["metrics"]["cpu_ns"] if r["status"]=="ok" else r["cold_ns"]+r["decision_ns"]+r["cleanup_ns"] for r in fresh),"cpu_imputed":sum(r["status"]!="ok" for r in fresh)})
+    cold=latency(fresh);cold.update({"parity":fresh_parity,"cold_p95_ms":rs.nearest([r["cold_ns"]/1e6 for r in fresh],.95),"offered_artifact_payload_bytes":len(d.dump(a))*len(fresh),"worker_cpu_ns":sum(r["result"]["metrics"]["cpu_ns"] if r["status"]=="ok" else r["cold_ns"]+r["decision_ns"]+r["cleanup_ns"] for r in fresh),"cpu_imputed":sum(r["status"]!="ok" for r in fresh)})
     return {"mode":mode,"resident":res,"fresh":cold,"calibration":cal,"all_resident_valid":parity==len(views),"full_qualification":False}
 def main():
     os.sched_setaffinity(0,{min(os.sched_getaffinity(0))})

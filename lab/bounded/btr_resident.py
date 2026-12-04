@@ -20,9 +20,13 @@ def rss(pid):
     except (OSError,ValueError):return {}
 class Resident:
     def __init__(self,a,mode,cal=None,probe="normal",expected_sha=None):
-        self.a=a;self.mode=mode;self.cal=cal;self.sha=peu.admit(a);peu.valid_cal(cal)
+        admission_start=time.monotonic_ns();admission_cpu=time.process_time_ns()
+        self.sha=peu.admit(a);peu.valid_cal(cal)
+        self.a=d.load(d.dump(a));self.cal=d.load(d.dump(cal));self.mode=mode
+        if d.digest(d.dump(self.a))!=self.sha:raise ValueError('artifact copy binding')
+        self.admission_ns=time.monotonic_ns()-admission_start;self.admission_cpu_ns=time.process_time_ns()-admission_cpu
         if mode not in ("pooled","context","direct") or (a["arm"]=="B0")!=(mode=="direct") or probe not in ("normal","hang","oversize","truncated","stale"):raise ValueError("session mode")
-        self.ordinal=0;self.dead=False;self.proc=None;self.peak_sampled_sum=0;self.sample_count=0;self.request_bytes=0;self.response_bytes=0;self.cleanup_ns=0
+        self.ordinal=0;self.dead=False;self.proc=None;self.peak_sampled_sum=0;self.sample_count=0;self.request_bytes=0;self.response_bytes=0;self.cleanup_ns=0;self.actual_tx=0;self.actual_rx=0
         self.dir=tempfile.TemporaryDirectory(prefix="wam-btr-");self.stage=Path(self.dir.name);self.err=None
         start=time.monotonic_ns();self.start=start;cpu=time.process_time_ns()
         try:
@@ -34,10 +38,10 @@ class Resident:
             self.proc=subprocess.Popen([sys.executable,"-I","-S","-B",str(self.stage/"entry.py"),probe],cwd=self.stage,env={"LC_ALL":"C","PATH":"/usr/bin:/bin"},stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=self.err,close_fds=True,bufsize=0)
             rs.ready(self.proc,start+3_000_000_000)
             os.set_blocking(self.proc.stdout.fileno(),False);os.set_blocking(self.proc.stdin.fileno(),False)
-            raw=d.dump({"artifact":a,"sha256":self.sha if expected_sha is None else expected_sha,"mode":mode,"calibration":cal})
+            raw=d.dump({"artifact":self.a,"sha256":self.sha if expected_sha is None else expected_sha,"mode":mode,"calibration":self.cal})
             response=self.exchange(wire.frame(raw),start+3_000_000_000)
             ack=d.load(response)
-            if set(ack)!={"sha256","mode","calibration","abi","cpu_ns","rss_bytes"} or (ack["sha256"],ack["mode"],ack["calibration"])!=(self.sha,mode,cal) or any(type(ack[k]) is not int or ack[k]<=0 for k in ("abi","cpu_ns","rss_bytes")) or ack["abi"]<3:raise ValueError("initial binding")
+            if set(ack)!={"sha256","mode","calibration","abi","cpu_ns","rss_bytes"} or (ack["sha256"],ack["mode"],ack["calibration"])!=(self.sha,mode,self.cal) or any(type(ack[k]) is not int or ack[k]<=0 for k in ("abi","cpu_ns","rss_bytes")) or ack["abi"]<3:raise ValueError("initial binding")
             self.init_bytes=len(raw)+4;self.init_response_bytes=len(response)+4;self.worker_cpu=ack["cpu_ns"];self.worker_peak_rss=ack["rss_bytes"];self.init_worker_cpu=self.worker_cpu
             self.cold_ns=time.monotonic_ns()-start;self.cold_parent_cpu_ns=time.process_time_ns()-cpu
             if time.monotonic_ns()>start+3_000_000_000:raise rs.Stop("timeout")
@@ -65,13 +69,13 @@ class Resident:
                         try:n=os.write(self.proc.stdin.fileno(),packet[sent:sent+65536])
                         except BlockingIOError:continue
                         except BrokenPipeError:raise rs.Stop("invalid")
-                        sent+=n
+                        sent+=n;self.actual_tx+=n
                         if sent==len(packet):sel.unregister(self.proc.stdin)
                     else:
                         try:part=os.read(self.proc.stdout.fileno(),min(65536,need-len(out)))
                         except BlockingIOError:continue
                         if not part:raise rs.Stop("invalid")
-                        out.extend(part)
+                        out.extend(part);self.actual_rx+=len(part)
                         if len(out)==4 and need==4:
                             try:need=4+wire.size(bytes(out))
                             except ValueError:raise rs.Stop("invalid")
@@ -87,7 +91,7 @@ class Resident:
             self.close();raise RuntimeError("session exhausted")
         if not 0<deadline_ms<=100:raise ValueError("deadline cap")
         start=time.monotonic_ns();cpu=time.process_time_ns();deadline=min(start+int(deadline_ms*1e6),self.start+SESSION_NS);prev=self.worker_cpu
-        self.ordinal+=1;sent=received=0
+        self.ordinal+=1;sent=received=0;tx0=self.actual_tx;rx0=self.actual_rx
         try:
             b.encode(view)
             raw=d.dump({"ordinal":self.ordinal if ordinal is None else ordinal,"view":view});packet=wire.frame(raw);sent=len(packet);self.request_bytes+=sent
@@ -100,12 +104,12 @@ class Resident:
             self.worker_cpu=m["cpu_ns"];self.worker_peak_rss=max(self.worker_peak_rss,m["rss_bytes"])
             elapsed=time.monotonic_ns()-start
             if time.monotonic_ns()>deadline:raise rs.Stop("timeout")
-            return {"status":"ok","ordinal":self.ordinal,"decision_ns":elapsed,"parent_cpu_ns":time.process_time_ns()-cpu,"worker_cpu_ns":self.worker_cpu-prev,"cpu_imputed":False,"request_bytes":sent,"response_bytes":received,"result":result}
+            return {"status":"ok","ordinal":self.ordinal,"decision_ns":elapsed,"parent_cpu_ns":time.process_time_ns()-cpu,"worker_cpu_ns":self.worker_cpu-prev,"cpu_imputed":False,"request_bytes":sent,"response_bytes":received,"actual_tx_bytes":self.actual_tx-tx0,"actual_rx_bytes":self.actual_rx-rx0,"result":result}
         except (ValueError,TypeError,KeyError,rs.Stop,OSError) as exc:
             status=exc.status if isinstance(exc,rs.Stop) else "invalid"
             elapsed=time.monotonic_ns()-start
             self.close()
-            return {"status":status,"ordinal":self.ordinal,"decision_ns":elapsed,"parent_cpu_ns":time.process_time_ns()-cpu,"worker_cpu_ns":max(self.worker_cpu-prev,elapsed+self.cleanup_ns),"cpu_imputed":True,"request_bytes":sent,"response_bytes":received,"cleanup_ns":self.cleanup_ns}
+            return {"status":status,"ordinal":self.ordinal,"decision_ns":elapsed,"parent_cpu_ns":time.process_time_ns()-cpu,"worker_cpu_ns":max(self.worker_cpu-prev,elapsed+self.cleanup_ns),"cpu_imputed":True,"request_bytes":sent,"response_bytes":received,"actual_tx_bytes":self.actual_tx-tx0,"actual_rx_bytes":self.actual_rx-rx0,"cleanup_ns":self.cleanup_ns}
     def close(self):
         if self.dead:return
         self.dead=True;start=time.monotonic_ns()
@@ -120,4 +124,4 @@ class Resident:
     def __enter__(self):return self
     def __exit__(self,*args):self.close()
     def summary(self):
-        return {"cold_ns":self.cold_ns,"cold_parent_cpu_ns":self.cold_parent_cpu_ns,"init_worker_cpu_ns":self.init_worker_cpu,"init_bytes":self.init_bytes,"init_response_bytes":self.init_response_bytes,"request_bytes":self.request_bytes,"response_bytes":self.response_bytes,"staging_bytes":self.staging_bytes,"sample_count":self.sample_count,"peak_sampled_parent_worker_rss":self.peak_sampled_sum,"parent_lifetime_peak_rss":rss(os.getpid()).get("VmHWM"),"worker_lifetime_peak_rss":self.worker_peak_rss,"cleanup_ns":self.cleanup_ns,"requests":self.ordinal,"reaped":self.dead and self.proc.poll() is not None}
+        return {"admission_ns":self.admission_ns,"admission_cpu_ns":self.admission_cpu_ns,"actual_tx_bytes":self.actual_tx,"actual_rx_bytes":self.actual_rx,"cold_ns":self.cold_ns,"cold_parent_cpu_ns":self.cold_parent_cpu_ns,"init_worker_cpu_ns":self.init_worker_cpu,"init_bytes":self.init_bytes,"init_response_bytes":self.init_response_bytes,"request_bytes":self.request_bytes,"response_bytes":self.response_bytes,"staging_bytes":self.staging_bytes,"sample_count":self.sample_count,"peak_sampled_parent_worker_rss":self.peak_sampled_sum,"parent_lifetime_peak_rss":rss(os.getpid()).get("VmHWM"),"worker_lifetime_peak_rss":self.worker_peak_rss,"cleanup_ns":self.cleanup_ns,"requests":self.ordinal,"reaped":self.dead and self.proc.poll() is not None}
