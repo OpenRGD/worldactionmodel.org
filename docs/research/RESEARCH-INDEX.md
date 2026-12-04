@@ -1,4 +1,4 @@
-# Original research record index — 0.13.0
+# Original research record index — 0.14.0
 Date: 2026-12-04. WAM-001B.4C.5. Development-only predictive efficiency and contextual uncertainty; previous records remain historical.
 RQ-001 — bounded decision advantage under partial observability.
 - [H-001 v0.1.0](RQ-001/H-001-v0.1.0.md): predictive advantage; A-001 architecture candidate included.
@@ -22,6 +22,7 @@ RQ-001 — bounded decision advantage under partial observability.
 - [TRQ-001 v0.1.0](RQ-001/TRQ-001-v0.1.0.md): exact compute access and bounded aggregate lifecycle feasibility, no new allocation or study.
 - [DNK-001 v0.1.0](RQ-001/DNK-001-v0.1.0.md): deterministic native numerical kernel feasibility on historical fixtures, no new allocation or study.
 - [DFP-001 v0.1.0](RQ-001/DFP-001-v0.1.0.md): exact packed feature access and deterministic gather feasibility on historical fixtures, no new allocation or study.
+- [SWR-001 v0.1.0](RQ-001/SWR-001-v0.1.0.md): full physical working-set and conditional whole-budget rehearsal, abstract load only.
 - [Sources v0.1.0](RQ-001/SOURCES-v0.1.0.md): background only, no empirical evidence for H-001/H-002.
 Lifecycle: hypothesis candidate, architecture design candidate, protocol draft; public-fixture world/oracle reference implemented, comparator public-fixture prototypes implemented, no trained/validated research WAM, study not started, hypothesis evidence absent, conclusions absent, owner and scientific review pending. No database or publication state inferred from Git commit.
 Roadmap: R0 formalize hypothesis, generator and protocol freeze; R1 offline evaluator isolation and experiment only after registration gate; R2 independently reviewed simulation and perturbation tests; R3 integration proposal only with separate operational authority. No model admission, runtime, robot actuation or live connection.
@@ -53,3 +54,5 @@ SYNC-02 / B.4C.6: third owner-local increment; historical PEU replay, exact cach
 SYNC-03 / B.4C.7: local increment 1/3 on cumulative PR #8. Native numerical candidate, profile and exact parity/throughput tests only. No scientific qualification, shared contract/pin/budget, new exposure, freeze or registration. AB11 external evaluation separate and unimplemented.
 
 SYNC-03 / B.4C.8: local increment 2/3; exact packed observation tables and physical permutation, unchanged DNK arithmetic, bounded historical engineering only. No scientific qualification, shared contract/pin/budget, new exposure, freeze or registration.
+
+SYNC-03 / B.4C.9: third owner-local increment; historical replay, abstract full-size address and OOF traversal, conditional complete-budget rehearsal only. No scientific qualification, shared contract/pin/budget, new exposure, freeze or registration. Stop pending central reconciliation.
