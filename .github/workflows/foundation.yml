@@ -16,3 +16,82 @@ jobs:
           node-version: "22"
       - run: node --version && python3 --version
       - run: npm test
+      - run: python3 lab/w001/test_conformance.py
+      - run: python3 lab/comparators/test_comparators.py
+      - run: python3 lab/comparators/benchmark.py
+      - run: python3 lab/custody/test_custody.py
+      - run: python3 lab/pilot/test_pilot.py
+      - run: python3 lab/pilot/run.py
+      - run: python3 lab/remediation/test_remediation.py
+      - run: python3 lab/remediation/run.py
+  efficiency:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - run: python3 --version
+      - run: python3 lab/efficiency/test_efficiency.py
+      - run: python3 lab/efficiency/run.py
+  planning:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - run: python3 --version
+      - run: python3 lab/planning/test_planning.py
+      - run: python3 lab/planning/run.py
+  bounded:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - run: python3 --version
+      - run: python3 lab/bounded/test_bounded.py
+      - run: python3 lab/bounded/btr_scale.py
+      - run: python3 lab/bounded/btr_run.py
+  throughput:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - run: python3 --version
+      - run: python3 lab/throughput/test_throughput.py
+      - run: python3 lab/throughput/trq_run.py
+  numerical:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - run: python3 --version && /usr/bin/gcc --version
+      - run: python3 lab/numerical/test_numerical.py
+      - run: python3 lab/numerical/dnk_run.py
+  packed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - run: python3 --version && /usr/bin/gcc --version
+      - run: python3 lab/packed/test_packed.py
+      - run: python3 lab/packed/dfp_scale.py
+      - run: python3 lab/packed/dfp_run.py
+  scale-rehearsal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - run: python3 --version && /usr/bin/gcc --version
+      - run: python3 lab/scale_rehearsal/test_rehearsal.py
+      - run: python3 lab/scale_rehearsal/swr_run.py
