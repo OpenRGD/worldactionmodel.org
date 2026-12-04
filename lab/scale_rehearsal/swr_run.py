@@ -73,6 +73,7 @@ def aux(groups,views,kernel,path,sha,compile_receipt):
         if f["artifact_sha256"]!=numerical.EXPECTED[arm]:raise AssertionError("historical artifact drift")
         artifacts[arm]=a;fits[arm]={"cpu_ns":f["cpu_ns"],"parent_cpu_ns":f["parent_cpu_ns"],"artifact_sha256":f["artifact_sha256"]}
     # Run same TRQ serial ledger; exact historical views, not selection scoring.
+    ledger.bounded_parent() # after historical fit; preserve TRQ parent limits for resident phase
     total=ledger.Ledger();reports=[]
     for mode in ("pooled","context","direct"):
         a=artifacts["B0" if mode=="direct" else "A-001"];cal={"slope":1.,"offset":0.}
@@ -109,10 +110,16 @@ def main():
         for mode in ("scale","oof","aux"):
             path=str(Path(directory)/f"{mode}.json");start=time.monotonic_ns();cpu=time.process_time_ns();c0=ledger.child_cpu_ns()
             # One child at a time; each child uses inherited local limits.
-            q=subprocess.run([sys.executable,str(LAB/"swr_run.py"),mode,path],timeout=150)
-            elapsed=time.monotonic_ns()-start
-            emit("SWR_PROBE_PROCESS",{"mode":mode,"returncode":q.returncode,"wall_ns":elapsed,"parent_cpu_ns":time.process_time_ns()-cpu,"reaped_child_cpu_ns":ledger.child_cpu_ns()-c0})
-            if q.returncode:raise RuntimeError("bounded probe failed: "+mode)
+            code=None;status="unexpected_failure"
+            try:
+                q=subprocess.run([sys.executable,str(LAB/"swr_run.py"),mode,path],timeout=150)
+                code=q.returncode;status="ok" if code==0 else "failed"
+            except subprocess.TimeoutExpired:
+                status="timeout" # subprocess.run kills and waits for direct child
+            finally:
+                elapsed=time.monotonic_ns()-start
+                emit("SWR_PROBE_PROCESS",{"mode":mode,"returncode":code,"status":status,"wall_ns":elapsed,"parent_cpu_ns":time.process_time_ns()-cpu,"reaped_child_cpu_ns":ledger.child_cpu_ns()-c0})
+            if status!="ok":raise RuntimeError("bounded probe failed: "+mode+" "+status)
             p=Path(path)
             if p.stat().st_size>2*1024**2:raise ValueError("receipt cap")
             reports[mode]=d.load(p.read_bytes())

@@ -24,7 +24,8 @@ def estimate(inv,scale,oof,aux):
     if aux["abstract_pairs"]!=241920 or aux["no_scientific_scoring"] is not True:raise ValueError("abstract scoring coverage")
     modes={p["mode"]:p for p in aux["resident"]}
     if len(aux["resident"])!=3 or set(modes)!={"pooled","context","direct"} or any(p["valid"]!=48 or p["scheduled"]!=48 or len(p["session_cpu_ns"])!=2 for p in modes.values()):raise ValueError("resident rehearsal incomplete")
-    failure=seconds(aux["failure_cpu_ns"])
+    if aux.get("ledger",{}).get("kernel_parent_limits_applied") is not True or aux["ledger"].get("all_reaped") is not True:raise ValueError("resident kernel limits or reap unverified")
+    failure=seconds(aux["failure_cpu_ns"])+seconds(aux["recovery_cpu_ns"])
     report=[]
     for arm,kind,n,epochs,mode_names in (("A-001","transition",counts["A_transition"],4,("pooled","context")),("B0","direct",counts["B0_core"],4,("direct",))):
         core=kernel(kind,n,epochs)
@@ -35,5 +36,5 @@ def estimate(inv,scale,oof,aux):
         for v in (*trial.values(),*once.values()):finite(v)
         for k in range(1,6):
             total=k*sum(trial.values())+sum(once.values())
-            report.append({"arm":arm,"trials":k,"per_trial_cpu_seconds":trial,"once_cpu_seconds":once,"conditional_total_cpu_seconds":total,"slack_cpu_seconds":BUDGET-total,"development_assessment_separate_cpu_seconds":infer(240)+sel_score*(240/280),"with_development_assessment_cpu_seconds":total+infer(240)+sel_score*(240/280),"with_extra_per_trial_warmup_cpu_seconds":total+(k-1)*infer(100),"with_one_tested_timeout_session_cpu_seconds":total+failure,"numerically_below_cap":total<=BUDGET,"qualified":False})
+            report.append({"arm":arm,"trials":k,"per_trial_cpu_seconds":trial,"once_cpu_seconds":once,"conditional_total_cpu_seconds":total,"slack_cpu_seconds":BUDGET-total,"development_assessment_separate_cpu_seconds":infer(240)+sel_score*(240/280),"with_development_assessment_cpu_seconds":total+infer(240)+sel_score*(240/280),"with_extra_per_trial_warmup_cpu_seconds":total+(k-1)*infer(100),"with_one_tested_timeout_and_recovery_cpu_seconds":total+failure,"numerically_below_cap":total<=BUDGET,"qualified":False})
     return {"kind":"conditional_whole_budget_rehearsal","budget_cpu_seconds_entire_arm_seed":BUDGET,"scenarios":report,"actual_full_scientific_fit":False,"not_runtime_bound":True,"unmeasured":["scientific generator and independent oracle/custody","real full-scale ingestion and novel-family distributions","actual full fit and all-trial/seed schedule","B1/B2 full-size costs","storage and all-copy lifecycle","unmeasured failed fit/restart costs","continuous resident and hard aggregate controls","independent statistical/scientific acceptance"],"freeze_ready":False}

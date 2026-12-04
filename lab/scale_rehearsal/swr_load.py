@@ -100,7 +100,7 @@ def pass_pair(source,wide,kind,seed=31):
     hot={"cpu_ns":time.process_time_ns()-cpu,"wall_ns":time.monotonic_ns()-w0,"gather_ns":stages[0],"arithmetic_ns":stages[1],"batches":stages[2],**rss()}
     if d.digest(bytes(weights))!=full_digest:raise AssertionError("scattered/collapsed exact weight parity")
     n=len(order)
-    return {"kind":kind,"slots":len(wide.hs),"updates":n,"row_probes":probes,"all_physical_indices_shuffled":True,"index_bytes":n*4,"index_allocated_bytes":sys.getsizeof(order),"index_build_cpu_ns":build_ns,"shuffle_cpu_ns":shuffle_ns,"collapse_cpu_ns":collapse_ns,"scattered":scattered,"collapsed":hot,"weight_sha256":full_digest,"permutation_sha256":order_hash,"exact":True,"scattered_updates_per_cpu_second":n*1e9/scattered["cpu_ns"],"collapsed_updates_per_cpu_second":n*1e9/hot["cpu_ns"],"pass_total_wall_ns":time.monotonic_ns()-wall,"no_scientific_fit":True}
+    return {"kind":kind,"slots":len(wide.hs),"updates":n,"row_probes":probes,"all_physical_indices_shuffled":True,"paired_order":"scattered_then_collapsed","cache_eviction_controlled":False,"index_bytes":n*4,"index_allocated_bytes":sys.getsizeof(order),"index_build_cpu_ns":build_ns,"shuffle_cpu_ns":shuffle_ns,"collapse_cpu_ns":collapse_ns,"scattered":scattered,"collapsed":hot,"weight_sha256":full_digest,"permutation_sha256":order_hash,"exact":True,"scattered_updates_per_cpu_second":n*1e9/scattered["cpu_ns"],"collapsed_updates_per_cpu_second":n*1e9/hot["cpu_ns"],"pass_total_wall_ns":time.monotonic_ns()-wall,"no_scientific_fit":True}
 def oof_probe(store):
     # Reuse entire original traversal. Zero-weight stubs must never become admitted artifacts.
     original=btr.train;calls=Counter();counts_by_kind=Counter()

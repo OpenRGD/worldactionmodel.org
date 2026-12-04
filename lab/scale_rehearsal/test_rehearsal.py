@@ -50,7 +50,7 @@ class Rehearsal(unittest.TestCase):
         def p(k,n):return {"kind":k,"slots":2400,"exact":True,"updates":n,"scattered":{"cpu_ns":n*1000},"shuffle_cpu_ns":n*100,"index_build_cpu_ns":n*40}
         scale={"slots":2400,"passes":[p("transition",6220800),p("direct",2073600),p("risk",2073600)],"table_cpu_ns":{"direct":1000000000,"risk":2000000000}}
         oof={"slots":2400,"optimizer_updates":0,"oof_row_step_visits":31104000,"cpu_ns":3000000000}
-        aux={"historical_preprocess_cpu_ns":10000000,"compile_cpu_ns":100000000,"selection_abstract_cpu_ns":1000000000,"calibration_abstract_cpu_ns":2000000000,"abstract_pairs":241920,"no_scientific_scoring":True,"failure_cpu_ns":100000000,"resident":[{"mode":m,"valid":48,"scheduled":48,"session_cpu_ns":[100000000,200000000]} for m in ("pooled","context","direct")]}
+        aux={"historical_preprocess_cpu_ns":10000000,"compile_cpu_ns":100000000,"selection_abstract_cpu_ns":1000000000,"calibration_abstract_cpu_ns":2000000000,"abstract_pairs":241920,"no_scientific_scoring":True,"failure_cpu_ns":100000000,"recovery_cpu_ns":50000000,"ledger":{"kernel_parent_limits_applied":True,"all_reaped":True},"resident":[{"mode":m,"valid":48,"scheduled":48,"session_cpu_ns":[100000000,200000000]} for m in ("pooled","context","direct")]}
         z=budget.estimate(fx.verify(),scale,oof,aux)
         self.assertEqual(len(z["scenarios"]),10)
         a=z["scenarios"][0];self.assertAlmostEqual(a["per_trial_cpu_seconds"]["core_native"],373.248)
@@ -58,9 +58,12 @@ class Rehearsal(unittest.TestCase):
         self.assertAlmostEqual(a["per_trial_cpu_seconds"]["core_index_build"],3.73248)
         self.assertAlmostEqual(a["per_trial_cpu_seconds"]["selection_inference"],2.4)
         self.assertAlmostEqual(a["slack_cpu_seconds"],1800-a["conditional_total_cpu_seconds"])
+        self.assertAlmostEqual(a["with_one_tested_timeout_and_recovery_cpu_seconds"],a["conditional_total_cpu_seconds"]+.15)
         self.assertTrue(all(not q["qualified"] for q in z["scenarios"]))
         self.assertFalse(z["freeze_ready"])
         bad=copy.deepcopy(aux);bad["resident"][0]["valid"]=47
+        with self.assertRaises(ValueError):budget.estimate(fx.verify(),scale,oof,bad)
+        bad=copy.deepcopy(aux);bad["ledger"]["kernel_parent_limits_applied"]=False
         with self.assertRaises(ValueError):budget.estimate(fx.verify(),scale,oof,bad)
         bad=copy.deepcopy(scale);bad["passes"][0]["exact"]=False
         with self.assertRaises(ValueError):budget.estimate(fx.verify(),bad,oof,aux)
