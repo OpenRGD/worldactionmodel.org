@@ -64,3 +64,13 @@ jobs:
       - run: python3 --version
       - run: python3 lab/throughput/test_throughput.py
       - run: python3 lab/throughput/trq_run.py
+  numerical:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - run: python3 --version && /usr/bin/gcc --version
+      - run: python3 lab/numerical/test_numerical.py
+      - run: python3 lab/numerical/dnk_run.py
