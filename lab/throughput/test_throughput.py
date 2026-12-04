@@ -84,4 +84,16 @@ class Throughput(unittest.TestCase):
         self.assertTrue(rec["imputed"]);self.assertEqual(rec["charged_bytes"],rec["reserved_bytes"])
         self.assertGreater(rec["child_cpu_ns"],0)
         self.assertIsNone(x.active)
+        self.assertEqual(rec["status"],"init_or_session_failure")
+        self.assertTrue(x.summary()["all_reaped"])
+        with self.assertRaises(ValueError):l.Ledger(byte_cap=l.MAX_PIPE_BYTES+1)
+    def test_09_cache_off_numeric_parity(self):
+        with t.Store() as old,c.Store(entries=0) as new:
+            for g in self.small:old.add(g);new.add(g)
+            old.finish();new.finish()
+            a=old.rows_for(sorted(old.spans));q=new.rows_for(sorted(new.spans))
+            for kind in ("transition","direct","risk"):
+                self.assertEqual(d.dump(t.train(old,a,kind,31)),d.dump(c.train(new,q,kind,31)))
+            self.assertEqual(new.cache.hits,0)
+            self.assertEqual(new.cache.peak_entries,0)
 if __name__=="__main__":unittest.main(verbosity=2)

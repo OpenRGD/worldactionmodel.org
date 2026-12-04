@@ -2,6 +2,7 @@
 import os,time,resource
 import btr_resident as r
 import btr_wire as wire
+import supervisor as rs
 MIB=1024**2
 PARENT_AS=512*MIB
 CHILD_AS=512*MIB
@@ -19,7 +20,7 @@ def bounded_parent():
         resource.setrlimit(k,(v,v))
 class Ledger:
     def __init__(self,*,byte_cap=MAX_PIPE_BYTES,cpu_cap=MAX_CHILD_CPU_NS,session_cap=MAX_SESSIONS,as_cap=PARENT_AS+CHILD_AS):
-        if any(type(x) is not int or x<0 for x in (byte_cap,cpu_cap,session_cap,as_cap)):raise ValueError("ledger cap")
+        if any(type(x) is not int or not 0<=x<=cap for x,cap in zip((byte_cap,cpu_cap,session_cap,as_cap),(MAX_PIPE_BYTES,MAX_CHILD_CPU_NS,MAX_SESSIONS,PARENT_AS+CHILD_AS))):raise ValueError("ledger cap")
         self.byte_cap=byte_cap;self.cpu_cap=cpu_cap;self.session_cap=session_cap;self.as_cap=as_cap
         self.active=None;self.sessions=0;self.denials=0;self.charged_bytes=0;self.actual_bytes=0;self.imputed_bytes=0;self.child_cpu=0
         self.parent_begin=time.process_time_ns();self.wall_begin=time.monotonic_ns();self.child_begin=child_cpu_ns();self.records=[];self.peak_rss=0
@@ -62,9 +63,11 @@ class Ledger:
                     rows.append({k:v for k,v in q.items() if k!="result"})
         except AssertionError:
             status="parity_failure";raise
-        except (RuntimeError,ValueError,OSError) as exc:
+        except (RuntimeError,ValueError,OSError,rs.Stop) as exc:
             status="init_or_session_failure"
             rows.extend({"status":"unavailable"} for _ in range(len(views)-len(rows)))
+        except BaseException:
+            status="unexpected_failure";raise
         finally:
             if session is not None:session.close()
             if status=="ok" and any(q["status"]!="ok" for q in rows):status="decision_failure"
@@ -77,4 +80,4 @@ class Ledger:
             # rusage is microsecond based; round-to-ns arithmetic is exact on this host.
             if abs(total_child-self.child_cpu)>1000:raise RuntimeError("unaccounted child CPU")
         parent=time.process_time_ns()-self.parent_begin
-        return {"sessions":self.sessions,"denials":self.denials,"max_active_workers":1,"reserved_as_sum_bytes":PARENT_AS+CHILD_AS,"parent_as_cap_bytes":resource.getrlimit(resource.RLIMIT_AS)[0],"parent_cpu_cap_seconds":resource.getrlimit(resource.RLIMIT_CPU)[0],"actual_child_cpu_ns":total_child,"parent_cpu_ns":parent,"aggregate_cpu_ns":parent+total_child,"wall_ns":time.monotonic_ns()-self.wall_begin,"charged_bytes":self.charged_bytes,"actual_metered_bytes":self.actual_bytes,"imputed_bytes":self.imputed_bytes,"peak_sampled_parent_worker_rss":self.peak_rss,"all_reaped":all(q["session_metrics"] is None or q["session_metrics"]["reaped"] for q in self.records),"cgroup_dedicated_hard_aggregate_bound":False,"limits":{"sessions":self.session_cap,"child_cpu_ns":self.cpu_cap,"frame_bytes":self.byte_cap,"as_reservation":self.as_cap},"full_qualification":False}
+        return {"sessions":self.sessions,"denials":self.denials,"max_reserved_workers":int(self.sessions>0),"reserved_as_sum_bytes":PARENT_AS+CHILD_AS,"parent_as_cap_bytes":resource.getrlimit(resource.RLIMIT_AS)[0],"parent_cpu_cap_seconds":resource.getrlimit(resource.RLIMIT_CPU)[0],"actual_child_cpu_ns":total_child,"parent_cpu_ns":parent,"aggregate_cpu_ns":parent+total_child,"wall_ns":time.monotonic_ns()-self.wall_begin,"charged_bytes":self.charged_bytes,"actual_metered_bytes":self.actual_bytes,"imputed_bytes":self.imputed_bytes,"peak_sampled_parent_worker_rss":self.peak_rss,"all_reaped":all(q["session_metrics"] is None or q["session_metrics"]["reaped"] for q in self.records),"cgroup_v2_root_visible":os.path.isfile("/sys/fs/cgroup/cgroup.controllers"),"cgroup_root_subtree_control_writable":os.access("/sys/fs/cgroup/cgroup.subtree_control",os.W_OK),"cgroup_dedicated_hard_aggregate_bound":False,"kernel_parent_limits_applied":0<resource.getrlimit(resource.RLIMIT_AS)[0]<=PARENT_AS and 0<resource.getrlimit(resource.RLIMIT_CPU)[0]<=60,"limits":{"sessions":self.session_cap,"child_cpu_ns":self.cpu_cap,"frame_bytes":self.byte_cap,"as_reservation":self.as_cap},"full_qualification":False}

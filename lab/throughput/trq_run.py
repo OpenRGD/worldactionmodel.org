@@ -57,7 +57,7 @@ def stress(groups):
     rates={q["kind"]:q["updates_per_cpu_second"] for q in out if q["factor"]==16}
     counts=planning.report(fx.verify())["one_trial_seed_row_updates"]
     ta=counts["A_transition"]/rates["transition"];dr=counts["B0_core"]/rates["direct"];risk=counts["common_risk"]/rates["risk"]
-    return {"rows":out,"conditional_update_cpu_seconds":{"A":ta+risk,"B0":dr+risk},"required_combined_updates_per_second":{"A":(counts["A_transition"]+counts["common_risk"])/1800,"B0":(counts["B0_core"]+counts["common_risk"])/1800},"unchanged_cap_cpu_seconds":1800,"no_full_fit":True,"not_runtime_forecast":True}
+    return {"rows":out,"conditional_update_cpu_seconds":{"A":ta+risk,"B0":dr+risk},"required_combined_updates_per_second":{"A":(counts["A_transition"]+counts["common_risk"])/1800,"B0":(counts["B0_core"]+counts["common_risk"])/1800},"unchanged_cap_cpu_seconds":1800,"no_full_fit":True,"not_runtime_forecast":True,"repeated_rows_may_overstate_cache_reuse":True}
 def lifecycle(artifacts,views):
     ledger.bounded_parent()
     total=ledger.Ledger();reports=[]
@@ -86,6 +86,10 @@ def lifecycle(artifacts,views):
     print("TRQ_AGGREGATE "+d.dump(total.summary()).decode(),flush=True)
 def main():
     os.sched_setaffinity(0,{min(os.sched_getaffinity(0))})
+    # Local stress harness ceiling; fit and resident children retain their lower limits.
+    for k,n in ((resource.RLIMIT_AS,1024**3),(resource.RLIMIT_CPU,120),(resource.RLIMIT_CORE,0)):
+        _,hard=resource.getrlimit(k);v=n if hard==resource.RLIM_INFINITY else min(n,hard)
+        resource.setrlimit(k,(v,v))
     groups,views=fx.replay()
     print("TRQ_HEADER "+d.dump({"historical_manifest":fx.fx.MANIFEST,"inventory":fx.fx.INVENTORY,"new_families":0,"train_rows":sum(len(g["rows"]) for g in groups),"source_blobs":len(fx.BLOBS),"engineering_only":True}).decode(),flush=True)
     artifacts={}
