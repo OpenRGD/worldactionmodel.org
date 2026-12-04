@@ -1,5 +1,6 @@
 """Scoped CPython buffer exports and trusted local gather+DNK compilation."""
 from contextlib import contextmanager
+from array import array
 import ctypes as ct
 import hashlib,os,subprocess,tempfile,time
 from pathlib import Path
@@ -48,17 +49,29 @@ class Kernel(dnk.Kernel):
         V=ct.c_void_p;S=ct.c_size_t;U=ct.c_uint32;I=ct.c_int
         self.lib.dfp_row.argtypes=[V,S,V,S,S,U,I,V,S];self.lib.dfp_row.restype=I
         self.lib.dfp_epoch.argtypes=[V,S,V,S,S,V,S,I,ct.c_double,V,S,V];self.lib.dfp_epoch.restype=I
+    def checked_table(self,store,kind):
+        if kind not in MODES:raise ValueError("kind")
+        table=store.table(kind)
+        stride=119 if kind=="risk" else 100
+        if type(table) is not array or table.typecode!="d" or table.itemsize!=8 or len(table)!=len(store.hs)*27*stride:
+            raise ValueError("packed table shape/type")
+        return table
     def row(self,store,kind,index):
+        if kind not in MODES:raise ValueError("kind")
         mode=MODES[kind]
         if type(index) is not int or not 0<=index<=0xffffffff:raise ValueError("index domain")
-        table=store.table(kind);count=1+HEADS[mode]+DIMS[mode];out=(ct.c_double*count)()
+        table=self.checked_table(store,kind);count=1+HEADS[mode]+DIMS[mode];out=(ct.c_double*count)()
         with borrow(store.mapping,store.bytes,True) as sp,borrow(table,len(table)*8) as tab:
             rc=self.lib.dfp_row(sp,store.bytes,tab,len(table),len(store.hs),index,mode,out,count)
         if rc:raise ValueError("packed row rejected: "+str(rc))
         return list(out)
     def epoch(self,store,kind,order,weights,rate):
-        mode=MODES[kind];table=store.table(kind)
-        if order.itemsize!=4 or not 1<=len(order)<=6220800 or len(weights)!=DIMS[mode]*HEADS[mode]:raise ValueError("epoch shape")
+        if kind not in MODES:raise ValueError("kind")
+        mode=MODES[kind];table=self.checked_table(store,kind)
+        if type(order) is not array or order.typecode!="I" or order.itemsize!=4 or not 1<=len(order)<=6220800:
+            raise ValueError("epoch index shape/type")
+        if not isinstance(weights,ct.Array) or weights._type_ is not ct.c_double or len(weights)!=DIMS[mode]*HEADS[mode]:
+            raise ValueError("epoch weight shape/type")
         stats=(ct.c_uint64*3)()
         with borrow(store.mapping,store.bytes,True) as sp,borrow(table,len(table)*8) as tab,borrow(order,len(order)*4) as idx:
             rc=self.lib.dfp_epoch(sp,store.bytes,tab,len(table),len(store.hs),idx,len(order),mode,rate,weights,len(weights),stats)

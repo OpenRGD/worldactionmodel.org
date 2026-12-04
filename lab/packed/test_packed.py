@@ -35,10 +35,11 @@ class Packed(unittest.TestCase):
                 for factor in (1,4):
                     order=opt.physical_order(s,rep.Repeated(rows,factor),kind)
                     self.assertEqual(list(order),base*factor)
+                    mapped=base*factor
                     logical=array("I",range(len(order)));rng1=random.Random(23);rng2=random.Random(23)
                     for _ in range(4):
                         rng1.shuffle(logical);rng2.shuffle(order)
-                        self.assertEqual(list(order),[(base*factor)[i] for i in logical])
+                        self.assertEqual(list(order),[mapped[i] for i in logical])
             with self.assertRaises(ValueError):opt.physical_order(s,rep.Repeated(rows,t.MAX_INDEX+1),"transition")
     def test_04_reject_bounds_and_closed_buffer(self):
         with opt.Store(self.pk) as s:
@@ -54,7 +55,23 @@ class Packed(unittest.TestCase):
             with self.assertRaises(ValueError):self.pk.epoch(s,"transition",array("I",[0,s.rows*3]),flat,.35)
             self.assertLessEqual(s.table_bytes_peak,opt.TABLE_CAP)
         with self.assertRaises(ValueError):s.table("direct")
-    def test_05_exact_five_seed_fit(self):
+    def test_05_strict_native_buffer_types(self):
+        with opt.Store(self.pk) as s:
+            for g in self.small:s.add(g)
+            s.finish()
+            flat=(ct.c_double*324)()
+            with self.assertRaises(ValueError):self.pk.epoch(s,"transition",array("f",[0.]),flat,.35)
+            with self.assertRaises(ValueError):self.pk.epoch(s,"transition",array("I",[0]),(ct.c_float*324)(),.35)
+            with self.assertRaises(ValueError):self.pk.row(s,"unknown",0)
+            original=s.table("direct")
+            try:
+                s.tables["direct"]=array("f",[0.])*len(original)
+                with self.assertRaises(ValueError):self.pk.row(s,"direct",0)
+                s.tables["direct"]=array("d",[0.])
+                with self.assertRaises(ValueError):self.pk.row(s,"direct",0)
+            finally:s.tables["direct"]=original
+            self.assertEqual(len(self.pk.row(s,"direct",0)),102)
+    def test_06_exact_five_seed_fit(self):
         for seed in range(5):
             for arm in ("A-001","B0"):
                 with old.Store(self.dk) as a,opt.Store(self.pk) as q:
@@ -63,13 +80,13 @@ class Packed(unittest.TestCase):
                     self.assertEqual(d.dump(actual),d.dump(expected));self.assertEqual(receipt,fold)
                     self.assertLessEqual(q.table_bytes_peak,opt.TABLE_CAP)
         self.assertIsNot(t.train,opt.train)
-    def test_06_abstract_capacity(self):
+    def test_07_abstract_capacity(self):
         sizes=opt.table_bytes(2400)
         self.assertEqual(sizes,{"direct":51840000,"risk":61689600})
         self.assertEqual(sum(sizes.values()),113529600)
         self.assertLessEqual(sum(sizes.values()),opt.TABLE_CAP)
         with self.assertRaises(ValueError):opt.table_bytes(2401)
-    def test_07_restore_on_failure(self):
+    def test_08_restore_on_failure(self):
         orig=t.train
         with self.assertRaises(ValueError):
             with opt.adapter():raise ValueError("fixture failure")

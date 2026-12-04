@@ -36,7 +36,7 @@ def feature_parity(groups,kernel):
     checked=0;start=time.process_time_ns()
     with opt.Store(kernel) as s:
         for g in groups:s.add(g)
-        s.finish();rows=s.rows_for(list(s.spans)) # physical order in replay is grouped; check explicit physical indices below
+        s.finish() # compare the explicit physical order, independent of family grouping
         class Physical:
             def __len__(self):return s.rows
             def __getitem__(self,i):return s.get(i)
