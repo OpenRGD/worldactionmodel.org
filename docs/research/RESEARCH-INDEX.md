@@ -1,5 +1,5 @@
-# Original research record index — 0.15.0
-Date: 2026-12-06. WAM-001B.4C.10. Prospective training-method and budget design only; previous records remain historical.
+# Original research record index — 0.16.0
+Date: 2026-12-06. WAM-001B.4C.11. Prospective selection and resource qualification design only; previous records remain historical.
 RQ-001 — bounded decision advantage under partial observability.
 - [H-001 v0.1.0](RQ-001/H-001-v0.1.0.md): predictive advantage; A-001 architecture candidate included.
 - [H-002 v0.1.0](RQ-001/H-002-v0.1.0.md): direct selection sufficiency; competing, not a revision of H-001.
@@ -24,6 +24,7 @@ RQ-001 — bounded decision advantage under partial observability.
 - [DFP-001 v0.1.0](RQ-001/DFP-001-v0.1.0.md): exact packed feature access and deterministic gather feasibility on historical fixtures, no new allocation or study.
 - [SWR-001 v0.1.0](RQ-001/SWR-001-v0.1.0.md): full physical working-set and conditional whole-budget rehearsal, abstract load only.
 - [TMR-001 v0.1.0](RQ-001/TMR-001-v0.1.0.md): prospective training-method and whole-budget alternatives, design-only; no adoption or new allocation.
+- [PSQ-001 v0.1.0](RQ-001/PSQ-001-v0.1.0.md): prospective selection procedure, budget reservation and host qualification review; no adopted schedule or new data.
 - [Sources v0.1.0](RQ-001/SOURCES-v0.1.0.md): background only, no empirical evidence for H-001/H-002.
 Lifecycle: hypothesis candidate, architecture design candidate, protocol draft; public-fixture world/oracle reference implemented, comparator public-fixture prototypes implemented, no trained/validated research WAM, study not started, hypothesis evidence absent, conclusions absent, owner and scientific review pending. No database or publication state inferred from Git commit.
 Roadmap: R0 formalize hypothesis, generator and protocol freeze; R1 offline evaluator isolation and experiment only after registration gate; R2 independently reviewed simulation and perturbation tests; R3 integration proposal only with separate operational authority. No model admission, runtime, robot actuation or live connection.
@@ -59,3 +60,5 @@ SYNC-03 / B.4C.8: local increment 2/3; exact packed observation tables and physi
 SYNC-03 / B.4C.9: third owner-local increment; historical replay, abstract full-size address and OOF traversal, conditional complete-budget rehearsal only. No scientific qualification, shared contract/pin/budget, new exposure, freeze or registration. Stop pending central reconciliation.
 
 SYNC-04 / B.4C.10: central reconciliation verified; local increment 1/3. Design-only comparison of exact implementation, prospective selection schedule and method alternatives; whole-budget arithmetic from SWR receipts; CUST-002A/B scientific lineage boundary review. No optimizer, precision, trial count, protocol, shared pin, budget, new exposure, freeze or registration change. Independent methodology and central revision approval pending.
+
+SYNC-04 / B.4C.11: local increment 2/3; design-only S-F/S-B estimand and selection alternatives, resource reservation arithmetic, exact host and whole-budget acceptance plan; no new method/schedule adoption, exposure, shared pin, budget, lab, protocol freeze or registration. Separate independent and central approval required.
