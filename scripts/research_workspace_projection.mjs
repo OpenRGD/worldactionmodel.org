@@ -119,3 +119,38 @@ export function allocationProjection(groups,shifted,reuse){
   return {remaining,shortage:Math.max(0,-remaining),qualified:false};
 }
 export const WORKSPACE_ROUTES=Object.freeze(["/","/workspace/","/workspace/rq-001/","/workspace/benchmarks/","/workspace/resources/","/workspace/precision/","/workspace/evidence/"]);
+
+// 01B presentation helpers; the 01A aggregates and comparison semantics above are unchanged.
+export function sourceAnchor(source){
+  if(!Object.values(SOURCES).some(s=>s.job===source?.job&&s.run===source?.run&&s.record===source?.record&&s.url===source?.url))throw Error("Unknown historical source");
+  return "source-"+source.job;
+}
+export function documentAnchor(file){
+  docURL(file);return "doc-"+file.replace(/\.md$/,"");
+}
+export function comparisonFragment(left,right,metric){
+  if(!ROWS.some(r=>r.id===left)||!ROWS.some(r=>r.id===right)||!Object.hasOwn(METRICS,metric))throw Error("Unknown comparison selection");
+  return "#compare/"+left+"/"+right+"/"+metric;
+}
+export function parseComparisonFragment(hash){
+  if(typeof hash!=="string"||!hash.startsWith("#compare"))return null;
+  const bits=hash.split("/");
+  if(bits.length!==4||bits[0]!=="#compare")return false;
+  try{if(comparisonFragment(bits[1],bits[2],bits[3])!==hash)return false;}catch{return false;}
+  return {left:bits[1],right:bits[2],metric:bits[3]};
+}
+export const COMPARE_PRESETS=Object.freeze([
+  Object.freeze({id:"peu",label:"PEU · Pooled vs B0",left:"peu-pooled",right:"peu-direct",metric:"utility"}),
+  ...["push","pr"].flatMap(run=>["A-001","B0"].map(arm=>Object.freeze({id:"dfp-"+run+"-"+arm,label:"DFP · "+arm+" / "+run.toUpperCase()+" CPU",left:"dfp-"+run+"-"+arm+"-DNK",right:"dfp-"+run+"-"+arm+"-DFP",metric:"cpu"})))
+]);
+export function chartDomain(metric,a,b){
+  if(!Object.hasOwn(METRICS,metric)||![a,b].every(Number.isFinite))throw Error("Invalid plot input");
+  const bounds=metric==="utility"?[-1.1,1]:metric==="collision"||metric==="coverage"?[0,100]:metric==="cpu"?[0,Math.max(a,b,1e-12)]:[0,1];
+  if(a<bounds[0]||a>bounds[1]||b<bounds[0]||b>bounds[1])throw Error("Metric outside domain");
+  return bounds;
+}
+export function documentMatches(file,blob,scope,query,filter){
+  if(!["all","local","pinned"].includes(filter)||!["local","pinned"].includes(scope)||typeof query!=="string"||typeof file!=="string"||typeof blob!=="string")return false;
+  const q=query.trim().toLowerCase().slice(0,160);
+  return (filter==="all"||scope===filter)&&(!q||(file+" "+blob).toLowerCase().includes(q));
+}

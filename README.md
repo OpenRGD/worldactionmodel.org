@@ -26,3 +26,7 @@ See `docs/ARCHITECTURE.md` for authority and contract boundaries, `docs/LICENSIN
 ## Local Research Workspace (01A)
 
 See [the offline preview instructions](docs/RESEARCH-WORKSPACE-01A.md). Run `node scripts/preview_research_workspace.mjs` then `node scripts/serve_research_workspace.mjs`, and open http://127.0.0.1:4175/workspace/. Local-only, read-only and noindex; not authenticated protection. Public `dist`, routes and deployment policy remain unchanged. No scientific readiness, allocation or execution authority.
+
+### Workspace 01B
+
+The same local commands open the UX and evidence-navigation candidate. [01B scope and checks](docs/RESEARCH-WORKSPACE-01B.md). Guided historical comparisons, signed common-scale plots, local fragment restoration, document filters and exact evidence return links; no public output or scientific changes.
