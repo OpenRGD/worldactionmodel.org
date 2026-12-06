@@ -22,3 +22,7 @@ python -m http.server 8100 --bind 127.0.0.1 --directory dist
 Repository: `OpenRGD/worldactionmodel.org` (proposed). Team: `equipecreative`. Project: `worldactionmodel`. Root directory: repository root (`.`). Framework: Other. Build command: `npm run build`; output: `dist`. Preview only. CI checks the local site. All pages emit noindex; deployment headers repeat the protection. Noindex is not authentication; use deployment protection for non-public work. No custom domain binding until reviewed release. No cross-domain redirects.
 
 See `docs/ARCHITECTURE.md` for authority and contract boundaries, `docs/LICENSING.md` for publication review, and `site-policy.json` for owned routes. No physical actuation, execution endpoint, secrets or paid infrastructure.
+
+## Local Research Workspace (01A)
+
+See [the offline preview instructions](docs/RESEARCH-WORKSPACE-01A.md). Run `node scripts/preview_research_workspace.mjs` then `node scripts/serve_research_workspace.mjs`, and open http://127.0.0.1:4175/workspace/. Local-only, read-only and noindex; not authenticated protection. Public `dist`, routes and deployment policy remain unchanged. No scientific readiness, allocation or execution authority.
