@@ -1,0 +1,2 @@
+# DNK-001 engineering feasibility
+Run python3 lab/numerical/test_numerical.py and python3 lab/numerical/dnk_run.py on the existing Linux x86-64 CPython 3.14.4 CI runtime with preinstalled /usr/bin/gcc. No dependency installation. Temporary native binary, exact finite binary64 candidate, profile then paired numerical/fit/throughput diagnostics on exposed PEU fixtures. No new data, scientific scoring, actual full fit, changed shared contracts or freeze. Unsupported runtime or parity mismatch fails; no approximate fallback. See DNK-001 for limits and remaining gates.
