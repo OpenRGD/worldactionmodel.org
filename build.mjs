@@ -20,19 +20,19 @@ const config = {
     ]
   ],
   "home": {
-    "title": "World Action Model research",
+    "title": "Research on world action models",
     "desc": "An independent research programme investigating predictive representations, action selection and reproducible evaluation.",
-    "eyebrow": "01 / CREATE",
-    "headline": "Can intelligence act better by predicting?",
+    "eyebrow": "RESEARCH",
+    "headline": "Research on predictive action",
     "lead": "We investigate whether explicit representations of possible futures improve decisions. Our research starts with falsifiable questions, strong comparisons and transparent evidence.",
     "cta": [
       [
         "/program/",
-        "Explore the research"
+        "Research programme"
       ],
       [
         "/architecture/",
-        "Understand the architecture"
+        "Architecture"
       ]
     ],
     "status": "Research proposal · v0.1",
@@ -42,7 +42,7 @@ const config = {
       "Predict",
       "Select"
     ],
-    "section": "Research with a testable purpose",
+    "section": "Research programme",
     "cards": [
       [
         "/program/",
@@ -57,7 +57,7 @@ const config = {
       [
         "/publications/",
         "Publications & review",
-        "A versioned reading room for manuscripts admitted through the editorial process."
+        "Research publications, their versions and review status."
       ]
     ]
   },
@@ -67,7 +67,7 @@ const config = {
       "Predictive action architecture",
       "A proposed architecture separating observation, prediction, action selection and authorization.",
       "Architecture / proposal",
-      "From observation to possible futures.",
+      "A proposed architecture for predictive action",
       "We study prediction as a component of decision-making, not as permission to operate a physical system.",
       [
         [
@@ -92,10 +92,10 @@ const config = {
     ],
     [
       "/program/",
-      "Research programme",
+      "Research programme: RQ-001",
       "The scientific question, comparison principles and current experimental readiness for WAM research.",
       "Research / RQ-001",
-      "Evidence before capability.",
+      "Research programme",
       "RQ-001 asks whether explicit future representations offer a practically meaningful decision advantage over a strong direct selector.",
       [
         [
@@ -108,11 +108,11 @@ const config = {
         ],
         [
           "Status",
-          "The scientific protocol is not frozen, registered or started. Historical engineering fixtures do not establish a confirmatory result."
+          "The scientific protocol is not frozen, registered or started. Engineering tests do not establish a scientific result."
         ],
         [
           "Next evidence",
-          "Independent methodological, statistical and custody review precedes any separately authorized experiment. We retain failures and report limitations."
+          "The experimental design requires independent review before the study can begin. We will report failures and limitations as well as successful results."
         ]
       ],
       "/publications/",
@@ -120,19 +120,19 @@ const config = {
     ],
     [
       "/publications/",
-      "Research publications",
+      "Publications and review",
       "Versioned publication policy and independent review status for World Action Model research.",
       "Publications / v0.1",
-      "A record that can be challenged.",
+      "Publications and review",
       "Research publications should identify their exact version, authorship, sources, assumptions, claims and review status.",
       [
         [
           "Publication status",
-          "No manuscript has been admitted to this candidate public surface. Approved articles will be delivered through the shared editorial CMS, rather than duplicated in this site."
+          "No research manuscripts have been published on this site yet."
         ],
         [
           "Open review",
-          "The planned review workflow will distinguish public criticism from accountable independent review. An open-for-review manuscript is not independently peer-reviewed by default."
+          "We distinguish public comments from independent scientific review. An open-for-review manuscript is not independently peer-reviewed by default."
         ],
         [
           "Corrections",
@@ -147,7 +147,7 @@ const config = {
       "Research governance",
       "Principles for scientific transparency, reproducibility, independent criticism and bounded execution.",
       "Governance",
-      "Make the boundaries explicit.",
+      "Research governance",
       "The research programme separates proposals, observations, conclusions and authority. Each has a different evidentiary burden.",
       [
         [
@@ -175,11 +175,11 @@ const config = {
 const {page,finish}=site({key:config.key,dir:import.meta.url,nav:config.nav});
 const a=(href,label,cls='')=>'<a'+(cls?' class="'+cls+'"':'')+' href="'+esc(href)+'">'+esc(label)+'</a>';
 const h=config.home;
-const diagram='<div class="diagram" aria-label="Conceptual three-step research framework"><p class="diagram-caption">Conceptual flow · not an execution trace</p><svg aria-hidden="true" viewBox="0 0 320 142" fill="none"><path d="M40 104 117 44 203 89 280 25" stroke="#7086a5" stroke-dasharray="4 5" stroke-width="2"/><path d="M40 104 117 44 203 89M117 44 203 25 280 25M117 44 203 124 280 80" stroke="var(--signal)" stroke-width="2" stroke-linecap="round" opacity=".8"/><circle cx="40" cy="104" r="14" fill="#17283f" stroke="var(--signal)" stroke-width="3"/><circle cx="117" cy="44" r="18" fill="#17283f" stroke="var(--signal)" stroke-width="3"/><circle cx="203" cy="89" r="15" fill="#17283f" stroke="var(--signal)" stroke-width="3"/><circle cx="203" cy="25" r="6" fill="var(--signal)"/><circle cx="203" cy="124" r="6" fill="var(--signal)"/><circle cx="280" cy="25" r="7" fill="var(--signal)"/><circle cx="280" cy="80" r="7" fill="var(--signal)"/></svg><ol>'+h.diagram.map((label,i)=>'<li>0'+(i+1)+'<strong>'+esc(label)+'</strong></li>').join('')+'</ol></div>';
-const home='<section class="hero"><div class="wrap hero-grid"><div><p class="eyebrow">'+esc(h.eyebrow)+'</p><h1>'+esc(h.headline)+'</h1><p class="lead">'+esc(h.lead)+'</p><div class="actions">'+h.cta.map(([href,label],i)=>a(href,label,i?'button secondary':'button')).join('')+'</div></div>'+diagram+'</div></section><div class="status"><div class="wrap"><strong>'+esc(h.status)+'</strong><p>'+esc(h.boundary)+'</p></div></div><section class="section wrap"><p class="eyebrow">Explore / 01</p><h2>'+esc(h.section)+'</h2><div class="grid">'+h.cards.map(([href,title,desc],i)=>'<a class="card" href="'+esc(href)+'"><span class="index">0'+(i+1)+'</span><h3>'+esc(title)+'</h3><p>'+esc(desc)+'</p><span class="more">Read more →</span></a>').join('')+'</div></section>';
+const diagram='<div class="diagram" aria-label="Conceptual three-step research framework"><p class="diagram-caption">Conceptual illustration</p><svg aria-hidden="true" viewBox="0 0 320 142" fill="none"><path d="M40 104 117 44 203 89 280 25" stroke="#7086a5" stroke-dasharray="4 5" stroke-width="2"/><path d="M40 104 117 44 203 89M117 44 203 25 280 25M117 44 203 124 280 80" stroke="var(--signal)" stroke-width="2" stroke-linecap="round" opacity=".8"/><circle cx="40" cy="104" r="14" fill="#17283f" stroke="var(--signal)" stroke-width="3"/><circle cx="117" cy="44" r="18" fill="#17283f" stroke="var(--signal)" stroke-width="3"/><circle cx="203" cy="89" r="15" fill="#17283f" stroke="var(--signal)" stroke-width="3"/><circle cx="203" cy="25" r="6" fill="var(--signal)"/><circle cx="203" cy="124" r="6" fill="var(--signal)"/><circle cx="280" cy="25" r="7" fill="var(--signal)"/><circle cx="280" cy="80" r="7" fill="var(--signal)"/></svg><ol>'+h.diagram.map((label,i)=>'<li>0'+(i+1)+'<strong>'+esc(label)+'</strong></li>').join('')+'</ol></div>';
+const home='<section class="hero"><div class="wrap hero-grid"><div><p class="eyebrow">'+esc(h.eyebrow)+'</p><h1>'+esc(h.headline)+'</h1><p class="lead">'+esc(h.lead)+'</p><div class="actions">'+h.cta.map(([href,label],i)=>a(href,label,i?'button secondary':'button')).join('')+'</div></div>'+diagram+'</div></section><div class="status"><div class="wrap"><strong>'+esc(h.status)+'</strong><p>'+esc(h.boundary)+'</p></div></div><section class="section wrap"><h2>'+esc(h.section)+'</h2><div class="grid">'+h.cards.map(([href,title,desc],i)=>'<a class="card" href="'+esc(href)+'"><span class="index">0'+(i+1)+'</span><h3>'+esc(title)+'</h3><p>'+esc(desc)+'</p><span class="more">View page →</span></a>').join('')+'</div></section>';
 page('/',h.title,h.desc,home);
 for(const [path,title,desc,eyebrow,heading,lead,sections,next,nextLabel] of config.pages){
- const body='<div class="content-head"><div class="wrap"><p class="eyebrow">'+esc(eyebrow)+'</p><h1>'+esc(heading)+'</h1><p class="lead">'+esc(lead)+'</p></div></div><div class="wrap article-layout"><article class="article-body">'+sections.map(([t,p],i)=>'<section id="section-'+(i+1)+'"><h2>'+esc(t)+'</h2><p>'+esc(p)+'</p></section>').join('')+'</article><aside class="aside"><h2>On this page</h2><ul>'+sections.map(([t],i)=>'<li>'+a('#section-'+(i+1),t)+'</li>').join('')+'</ul><h2>Continue exploring</h2><p>'+a(next,nextLabel)+'</p><p>'+a('/','Return to overview')+'</p><p>Version v0.1 · candidate information only.</p></aside></div>';
+ const body='<div class="content-head"><div class="wrap"><p class="eyebrow">'+esc(eyebrow)+'</p><h1>'+esc(heading)+'</h1><p class="lead">'+esc(lead)+'</p></div></div><div class="wrap article-layout"><article class="article-body">'+sections.map(([t,p],i)=>'<section id="section-'+(i+1)+'"><h2>'+esc(t)+'</h2><p>'+esc(p)+'</p></section>').join('')+'</article><aside class="aside"><h2>On this page</h2><ul>'+sections.map(([t],i)=>'<li>'+a('#section-'+(i+1),t)+'</li>').join('')+'</ul><h2>Continue exploring</h2><p>'+a(next,nextLabel)+'</p><p>'+a('/','Return to overview')+'</p><p>Edition v0.1</p></aside></div>';
  page(path,title,desc,body);
 }
 finish();
