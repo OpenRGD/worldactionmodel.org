@@ -1,7 +1,185 @@
-import {site} from './site.mjs';
-const {page,finish}=site({key:'research',dir:import.meta.url,nav:[['/architecture/','Architecture'],['/program/','Research program'],['/governance/','Governance']]});
-page('/','Original WAM research','Research program for predictive robotic intelligence, with explicitly unvalidated architectural hypotheses.',`<p class="eyebrow">CREATE / ORIGINAL RESEARCH</p><h1>Intelligence that predicts and acts.</h1><p class="lead">An early-stage research initiative investigating how predictive world representations can support grounded, measurable robot action selection.</p><p class="notice"><strong>Research proposal, not a released model.</strong> No trained WAM, demonstrated control performance, or autonomous robot capability is claimed.</p><div class="grid"><article class="card"><h2><a href="/architecture/">Architecture hypotheses</a></h2><p>Define testable interfaces between observation, prediction, action selection and execution constraints.</p></article><article class="card"><h2><a href="/program/">Research program</a></h2><p>Start with offline evidence and simulation; compare against non-predictive baselines.</p></article><article class="card"><h2><a href="/governance/">Research governance</a></h2><p>Separate hypotheses, implementations, results and independent replication.</p></article></div><section><h2>Connected research, distinct responsibilities</h2><p>OpenRGD is the proposed infrastructure context. Chronograf addresses cognition and temporal representations; Italia Robotica addresses physical embodiment. This initiative investigates prediction-to-action models, not the whole robot stack. For general scientific definitions and other models, see <a href="https://worldactionmodels.org/">the knowledge registry</a>.</p></section>`);
-page('/architecture/','Architecture hypotheses','Proposed modular predictive-action architecture and falsifiable boundaries.',`<p class="eyebrow">RESEARCH NOTE / HYPOTHESIS 01</p><h1>From observation to predicted outcomes.</h1><p class="lead">We propose a modular research architecture, rather than asserting that a trained world action model already exists.</p><div class="grid"><article class="card"><h2>01 · Observation</h2><p>Versioned, timestamped observation references and validity metadata. Observations are not automatically trusted state.</p></article><article class="card"><h2>02 · Prediction</h2><p>Compare structured state and latent future representations conditioned on candidate actions; quantify uncertainty and out-of-distribution behavior.</p></article><article class="card"><h2>03 · Selection</h2><p>Evaluate candidate action sequences against explicit goals and constraints. Compare predictive and non-predictive baselines.</p></article><article class="card"><h2>04 · Boundary</h2><p>Output proposals only. Any real execution requires external authority and independent safety checks.</p></article></div><h2>Falsifiable hypothesis</h2><p>Under matched compute, data and evaluation protocols, predictive representations may improve task success or robustness over an observation-to-action baseline. Negative results are valid outcomes.</p><p class="notice">No integration contract with OpenRGD is approved by this page. No actuation interface is exposed.</p>`);
-page('/program/','Research program','Research questions, staged evaluation and acceptance criteria.',`<p class="eyebrow">PROGRAM / 0.1</p><h1>Evidence before capability.</h1><p class="lead">The research proceeds through falsifiable questions, documented artifacts and staged qualification.</p><ol><li><strong>R0 — Formal definition:</strong> specify state, action, observation, objective and prediction interfaces; establish a baseline and acceptance protocol.</li><li><strong>R1 — Offline prediction:</strong> evaluate held-out trajectories, calibration and distribution shift; record artifact and dataset revisions.</li><li><strong>R2 — Simulation:</strong> compare matched baselines across seeds, perturbations and compute budgets. Report failures as well as successes.</li><li><strong>R3 — Integration proposal:</strong> review an OpenRGD handoff with independent authority checks. No physical deployment is authorized by research success.</li></ol><p>Execution recipes and future reproducibility reports belong to <a href="https://wam.run/">wam.run</a>, not to this research site.</p>`);
-page('/governance/','Research governance','Affiliation, authorship, evidence states and correction policy.',`<p class="eyebrow">GOVERNANCE / 0.1</p><h1>Make research accountable.</h1><p>Part of a proposed ecosystem associated with OpenRGD, Chronograf and Italia Robotica. Contributions and author affiliations must be identified individually; institutional endorsement is not implied.</p><h2>Evidence states</h2><p>Hypothesis → implementation → author-reported experiment → independent replication. State changes require dated evidence. A failed experiment is never silently removed; corrections receive revision identifiers.</p><h2>Editorial boundaries</h2><p>Original research and design decisions live here. The <a href="https://worldactionmodels.org/methodology/">knowledge site's editorial policy</a> applies equally to our future models and external models, with affiliation disclosed. Execution evidence lives on wam.run.</p><h2>Artifact policy</h2><p>Code, weights, datasets and articles receive separate license reviews. No open-source claim is made for unreleased artifacts.</p>`);
+import {site,esc} from './site.mjs';
+const config = {
+  "key": "research",
+  "nav": [
+    [
+      "/architecture/",
+      "Architecture"
+    ],
+    [
+      "/program/",
+      "Research"
+    ],
+    [
+      "/publications/",
+      "Publications"
+    ],
+    [
+      "/governance/",
+      "Governance"
+    ]
+  ],
+  "home": {
+    "title": "World Action Model research",
+    "desc": "An independent research programme investigating predictive representations, action selection and reproducible evaluation.",
+    "eyebrow": "01 / CREATE",
+    "headline": "Can intelligence act better by predicting?",
+    "lead": "We investigate whether explicit representations of possible futures improve decisions. Our research starts with falsifiable questions, strong comparisons and transparent evidence.",
+    "cta": [
+      [
+        "/program/",
+        "Explore the research"
+      ],
+      [
+        "/architecture/",
+        "Understand the architecture"
+      ]
+    ],
+    "status": "Research proposal · v0.1",
+    "boundary": "Not a released model. No trained WAM, confirmed advantage or physical robot capability is claimed.",
+    "diagram": [
+      "Observe",
+      "Predict",
+      "Select"
+    ],
+    "section": "Research with a testable purpose",
+    "cards": [
+      [
+        "/program/",
+        "Research programme",
+        "RQ-001 examines predictive action selection against a competitive direct alternative."
+      ],
+      [
+        "/architecture/",
+        "Architecture",
+        "Explore observation, action-conditioned future representations, selection and authority boundaries."
+      ],
+      [
+        "/publications/",
+        "Publications & review",
+        "A versioned reading room for manuscripts admitted through the editorial process."
+      ]
+    ]
+  },
+  "pages": [
+    [
+      "/architecture/",
+      "Predictive action architecture",
+      "A proposed architecture separating observation, prediction, action selection and authorization.",
+      "Architecture / proposal",
+      "From observation to possible futures.",
+      "We study prediction as a component of decision-making, not as permission to operate a physical system.",
+      [
+        [
+          "Observation",
+          "A decision begins with an explicit observation history. Uncertainty, incomplete information and source provenance must remain visible."
+        ],
+        [
+          "Prediction",
+          "Candidate actions condition possible future outcomes. A representation may be structured or learned; its useful information and calibration must be tested."
+        ],
+        [
+          "Selection",
+          "Compare candidate sequences against a declared objective, resource limits and safety constraints. A direct selector is a genuine competing approach."
+        ],
+        [
+          "Authorization",
+          "A prediction or selected sequence is only a proposal. External execution and independent safety checks belong to a separate authority boundary."
+        ]
+      ],
+      "/program/",
+      "Read the research question"
+    ],
+    [
+      "/program/",
+      "Research programme",
+      "The scientific question, comparison principles and current experimental readiness for WAM research.",
+      "Research / RQ-001",
+      "Evidence before capability.",
+      "RQ-001 asks whether explicit future representations offer a practically meaningful decision advantage over a strong direct selector.",
+      [
+        [
+          "Question",
+          "Does a predictive representation improve decision quality when both approaches receive comparable information and search opportunity? A negative or inconclusive result is scientifically useful."
+        ],
+        [
+          "Method",
+          "The proposed comparison uses matched observations, family-disjoint evaluation, paired analysis and prespecified resource constraints. Methodology and comparator adequacy remain under review."
+        ],
+        [
+          "Status",
+          "The scientific protocol is not frozen, registered or started. Historical engineering fixtures do not establish a confirmatory result."
+        ],
+        [
+          "Next evidence",
+          "Independent methodological, statistical and custody review precedes any separately authorized experiment. We retain failures and report limitations."
+        ]
+      ],
+      "/publications/",
+      "Publication and review policy"
+    ],
+    [
+      "/publications/",
+      "Research publications",
+      "Versioned publication policy and independent review status for World Action Model research.",
+      "Publications / v0.1",
+      "A record that can be challenged.",
+      "Research publications should identify their exact version, authorship, sources, assumptions, claims and review status.",
+      [
+        [
+          "Publication status",
+          "No manuscript has been admitted to this candidate public surface. Approved articles will be delivered through the shared editorial CMS, rather than duplicated in this site."
+        ],
+        [
+          "Open review",
+          "The planned review workflow will distinguish public criticism from accountable independent review. An open-for-review manuscript is not independently peer-reviewed by default."
+        ],
+        [
+          "Corrections",
+          "A correction should identify the affected edition and preserve historical meaning. A publication is not an authorization to conduct experiments or execute actions."
+        ]
+      ],
+      "/governance/",
+      "Read governance principles"
+    ],
+    [
+      "/governance/",
+      "Research governance",
+      "Principles for scientific transparency, reproducibility, independent criticism and bounded execution.",
+      "Governance",
+      "Make the boundaries explicit.",
+      "The research programme separates proposals, observations, conclusions and authority. Each has a different evidentiary burden.",
+      [
+        [
+          "Falsifiability",
+          "Specify what would support, contradict or leave a claim unresolved. Do not equate missing evidence with a scientific refutation."
+        ],
+        [
+          "Independence",
+          "A favourable internal review is not an independent review. Competence, scope and conflicts of interest require separate assessment."
+        ],
+        [
+          "Provenance",
+          "Identify exact versions and distinguish author-reported claims from independently reproduced observations."
+        ],
+        [
+          "Scope",
+          "World Action Model research, the Knowledge reference and the Execution lab have different responsibilities. A cross-link is not an endorsement or operational grant."
+        ]
+      ],
+      "/program/",
+      "Explore the research programme"
+    ]
+  ]
+};
+const {page,finish}=site({key:config.key,dir:import.meta.url,nav:config.nav});
+const a=(href,label,cls='')=>'<a'+(cls?' class="'+cls+'"':'')+' href="'+esc(href)+'">'+esc(label)+'</a>';
+const h=config.home;
+const diagram='<div class="diagram" aria-label="Conceptual three-step research framework"><p class="diagram-caption">Conceptual flow · not an execution trace</p><svg aria-hidden="true" viewBox="0 0 320 142" fill="none"><path d="M40 104 117 44 203 89 280 25" stroke="#7086a5" stroke-dasharray="4 5" stroke-width="2"/><path d="M40 104 117 44 203 89M117 44 203 25 280 25M117 44 203 124 280 80" stroke="var(--signal)" stroke-width="2" stroke-linecap="round" opacity=".8"/><circle cx="40" cy="104" r="14" fill="#17283f" stroke="var(--signal)" stroke-width="3"/><circle cx="117" cy="44" r="18" fill="#17283f" stroke="var(--signal)" stroke-width="3"/><circle cx="203" cy="89" r="15" fill="#17283f" stroke="var(--signal)" stroke-width="3"/><circle cx="203" cy="25" r="6" fill="var(--signal)"/><circle cx="203" cy="124" r="6" fill="var(--signal)"/><circle cx="280" cy="25" r="7" fill="var(--signal)"/><circle cx="280" cy="80" r="7" fill="var(--signal)"/></svg><ol>'+h.diagram.map((label,i)=>'<li>0'+(i+1)+'<strong>'+esc(label)+'</strong></li>').join('')+'</ol></div>';
+const home='<section class="hero"><div class="wrap hero-grid"><div><p class="eyebrow">'+esc(h.eyebrow)+'</p><h1>'+esc(h.headline)+'</h1><p class="lead">'+esc(h.lead)+'</p><div class="actions">'+h.cta.map(([href,label],i)=>a(href,label,i?'button secondary':'button')).join('')+'</div></div>'+diagram+'</div></section><div class="status"><div class="wrap"><strong>'+esc(h.status)+'</strong><p>'+esc(h.boundary)+'</p></div></div><section class="section wrap"><p class="eyebrow">Explore / 01</p><h2>'+esc(h.section)+'</h2><div class="grid">'+h.cards.map(([href,title,desc],i)=>'<a class="card" href="'+esc(href)+'"><span class="index">0'+(i+1)+'</span><h3>'+esc(title)+'</h3><p>'+esc(desc)+'</p><span class="more">Read more →</span></a>').join('')+'</div></section>';
+page('/',h.title,h.desc,home);
+for(const [path,title,desc,eyebrow,heading,lead,sections,next,nextLabel] of config.pages){
+ const body='<div class="content-head"><div class="wrap"><p class="eyebrow">'+esc(eyebrow)+'</p><h1>'+esc(heading)+'</h1><p class="lead">'+esc(lead)+'</p></div></div><div class="wrap article-layout"><article class="article-body">'+sections.map(([t,p],i)=>'<section id="section-'+(i+1)+'"><h2>'+esc(t)+'</h2><p>'+esc(p)+'</p></section>').join('')+'</article><aside class="aside"><h2>On this page</h2><ul>'+sections.map(([t],i)=>'<li>'+a('#section-'+(i+1),t)+'</li>').join('')+'</ul><h2>Continue exploring</h2><p>'+a(next,nextLabel)+'</p><p>'+a('/','Return to overview')+'</p><p>Version v0.1 · candidate information only.</p></aside></div>';
+ page(path,title,desc,body);
+}
 finish();
