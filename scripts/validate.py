@@ -51,6 +51,12 @@ require(policy['indexing'] is True,'Missing explicit index policy')
 require((dist/'favicon.svg').is_file() and (dist/'robots.txt').is_file(),'Missing local identity assets')
 require(all(f.suffix in ('.html','.css','.svg','.txt','.xml') for f in dist.rglob('*') if f.is_file()),'Unexpected public file type')
 expected_assets={'styles.css','favicon.svg','robots.txt'}|({'sitemap.xml'} if indexing else set())
+proof_key=os.environ.get('WAM_INDEXNOW_KEY','') if indexing else ''
+if proof_key:
+ require(re.fullmatch(r'[A-Za-z0-9-]{8,128}',proof_key) is not None,'Invalid IndexNow proof configuration')
+ proof_file=proof_key+'.txt'
+ expected_assets.add(proof_file)
+ require((dist/proof_file).is_file() and (dist/proof_file).read_bytes()==proof_key.encode('ascii'),'Missing or incorrect IndexNow proof')
 require({f.relative_to(dist).as_posix() for f in dist.rglob('*') if f.is_file() and f.suffix!='.html'}==expected_assets,'Unexpected public assets')
 require(all(not re.search(r'<(?:script|iframe|object|embed|form)\b|<[^>]+\s(?:on[a-z]+|style)\s*=',f.read_text(),re.I) for f in dist.rglob('*.html')),'Active or inline content not admitted')
 require(all('property="og:url"' in f.read_text() for f in dist.rglob('*.html')),'Missing canonical social metadata')

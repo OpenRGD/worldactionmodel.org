@@ -1,3 +1,4 @@
+import {indexNowProof} from './scripts/indexnow-proof.mjs';
 // WAM public frontend v0.1 candidate. Locally owned; no shared runtime, CMS credentials or network fetch.
 import { writeFileSync, mkdirSync, rmSync, readFileSync } from 'node:fs';
 export const domains = {
@@ -37,6 +38,8 @@ export function site({key,dir,nav}){
    put('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+policy.indexable_routes.map(p=>'  <url><loc>'+esc(info.host+p)+'</loc></url>').join('\n')+'\n</urlset>\n');
    robotsTxt+='Sitemap: '+info.host+'/sitemap.xml\n';
   }
+  const proof=indexNowProof(publicIndexing);
+  if(proof)put(proof.path,proof.body);
   put('robots.txt',robotsTxt);
   console.log(key+': '+paths.size+' public pages; '+(publicIndexing?indexable.size:0)+' indexable');
  }
