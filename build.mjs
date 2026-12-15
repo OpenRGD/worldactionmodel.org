@@ -1,185 +1,104 @@
+// Public research programme overview, not a manuscript renderer or scientific runtime.
+// Publication bodies and version/approval records are owned by the shared CMS.
 import {site,esc} from './site.mjs';
-const config = {
-  "key": "research",
-  "nav": [
-    [
-      "/architecture/",
-      "Architecture"
-    ],
-    [
-      "/program/",
-      "Research"
-    ],
-    [
-      "/publications/",
-      "Publications"
-    ],
-    [
-      "/governance/",
-      "Research standards"
-    ]
-  ],
-  "home": {
-    "title": "World Action Model — Predictive action research",
-    "desc": "An independent research programme investigating predictive representations, action selection and reproducible evaluation.",
-    "eyebrow": "WORLD ACTION MODEL",
-    "headline": "Predictive action research",
-    "lead": "We study whether predicting the consequences of candidate actions improves decision-making. Our first research question compares an action-conditioned predictive model with a direct sequence selector using matched information.",
-    "cta": [
-      [
-        "/program/",
-        "Research programme"
-      ],
-      [
-        "/architecture/",
-        "Architecture"
-      ]
-    ],
-    "status": "Research programme · v0.1",
-    "boundary": "Not a released model. The first confirmatory study has not started.",
-    "diagram": [
-      "Observe",
-      "Predict",
-      "Select"
-    ],
-    "section": "Research",
-    "cards": [
-      [
-        "/program/",
-        "RQ-001",
-        "Predictive action selection versus a direct selector."
-      ],
-      [
-        "/architecture/",
-        "Architecture",
-        "Observation history, predictions and action selection."
-      ],
-      [
-        "/publications/",
-        "Publications",
-        "Research documents and their review status."
-      ]
-    ]
-  },
-  "pages": [
-    [
-      "/architecture/",
-      "Predictive action architecture",
-      "Our proposed architecture separates the information available to a decision-maker, the prediction of possible outcomes and the selection of an action sequence.",
-      "ARCHITECTURE",
-      "Predictive action architecture",
-      "Our proposed architecture separates the information available to a decision-maker, the prediction of possible outcomes and the selection of an action sequence.",
-      [
-        [
-          "Observation",
-          "A decision starts from a history of observations and a goal. The predictive model and its direct comparator should receive the same information."
-        ],
-        [
-          "Action-conditioned prediction",
-          "For each candidate action sequence, the model represents possible future states and uncertainty. Evaluation must distinguish useful predictions from confident but inaccurate ones."
-        ],
-        [
-          "Decision-making",
-          "An action selector scores candidate sequences against the objective and relevant constraints. A direct selector can estimate these scores without an explicit future-state representation; its performance is the comparison of interest."
-        ],
-        [
-          "Execution boundary",
-          "The research output is a proposed action, not permission to control a robot. Execution and physical safety require separate authorization."
-        ]
-      ],
-      "/program/",
-      "RQ-001"
-    ],
-    [
-      "/program/",
-      "RQ-001: predictive action versus direct selection",
-      "Does explicit prediction of future states improve bounded decision-making compared with a strong direct sequence selector?",
-      "RESEARCH QUESTION",
-      "RQ-001: predictive action versus direct selection",
-      "Does explicit prediction of future states improve bounded decision-making compared with a strong direct sequence selector?",
-      [
-        [
-          "Study design",
-          "The proposed comparison uses matched observations, comparable opportunities to select configurations, family-disjoint evaluation and paired measurements. The intended endpoint is decision utility on shifted test conditions, with collision risk and resource use considered separately."
-        ],
-        [
-          "Competing explanations",
-          "A direct selector may perform just as well without generating an explicit future representation. The comparison must account for model capacity, training exposure and selection opportunity rather than attribute every performance difference to architecture."
-        ],
-        [
-          "Current state",
-          "The protocol is under methodological review. It has not been frozen or registered, and no confirmatory study has started."
-        ],
-        [
-          "Reporting",
-          "Results will need to include uncertainty, failures and the experimental conditions under which they were obtained. A negative or inconclusive result remains an informative outcome."
-        ]
-      ],
-      "/publications/",
-      "Publications"
-    ],
-    [
-      "/publications/",
-      "Publications",
-      "Research manuscripts will appear here with their authors, version, sources and review status.",
-      "RESEARCH",
-      "Publications",
-      "Research manuscripts will appear here with their authors, version, sources and review status.",
-      [
-        [
-          "Availability",
-          "No research manuscripts have been published on this site yet."
-        ],
-        [
-          "Review",
-          "An article marked open for review has not necessarily undergone independent scientific review."
-        ],
-        [
-          "Corrections",
-          "Substantive corrections will be associated with an identifiable edition."
-        ]
-      ],
-      "/governance/",
-      "Research standards"
-    ],
-    [
-      "/governance/",
-      "Research standards",
-      "The project distinguishes scientific hypotheses from empirical evidence, and editorial review from independent replication.",
-      "GOVERNANCE",
-      "Research standards",
-      "The project distinguishes scientific hypotheses from empirical evidence, and editorial review from independent replication.",
-      [
-        [
-          "Scientific claims",
-          "State the conditions under which a claim could be supported or contradicted. Missing or invalid observations are not evidence that the hypothesis is false."
-        ],
-        [
-          "Independent review",
-          "A review of our own work does not establish independence. Relevant expertise, conflicts of interest and the reviewed version must be identified."
-        ],
-        [
-          "Provenance",
-          "Report the sources, methods, artifact versions and limitations behind each observation. Distinguish reported results from independently reproduced observations."
-        ],
-        [
-          "Project scope",
-          "Research addresses hypotheses and methods; the Knowledge platform catalogues scientific information; the Execution platform describes reproducibility and run evidence."
-        ]
-      ],
-      "/program/",
-      "RQ-001"
-    ]
-  ]
-};
-const {page,finish}=site({key:config.key,dir:import.meta.url,nav:config.nav});
-const a=(href,label,cls='')=>'<a'+(cls?' class="'+cls+'"':'')+' href="'+esc(href)+'">'+esc(label)+'</a>';
-const h=config.home;
-const diagram='<div class="diagram" aria-label="Conceptual three-step research framework"><p class="diagram-caption">Conceptual illustration</p><svg aria-hidden="true" viewBox="0 0 320 142" fill="none"><path d="M40 104 117 44 203 89 280 25" stroke="#7086a5" stroke-dasharray="4 5" stroke-width="2"/><path d="M40 104 117 44 203 89M117 44 203 25 280 25M117 44 203 124 280 80" stroke="var(--signal)" stroke-width="2" stroke-linecap="round" opacity=".8"/><circle cx="40" cy="104" r="14" fill="#17283f" stroke="var(--signal)" stroke-width="3"/><circle cx="117" cy="44" r="18" fill="#17283f" stroke="var(--signal)" stroke-width="3"/><circle cx="203" cy="89" r="15" fill="#17283f" stroke="var(--signal)" stroke-width="3"/><circle cx="203" cy="25" r="6" fill="var(--signal)"/><circle cx="203" cy="124" r="6" fill="var(--signal)"/><circle cx="280" cy="25" r="7" fill="var(--signal)"/><circle cx="280" cy="80" r="7" fill="var(--signal)"/></svg><ol>'+h.diagram.map((label,i)=>'<li>0'+(i+1)+'<strong>'+esc(label)+'</strong></li>').join('')+'</ol></div>';
-const home='<section class="hero"><div class="wrap hero-grid"><div><p class="eyebrow">'+esc(h.eyebrow)+'</p><h1>'+esc(h.headline)+'</h1><p class="lead">'+esc(h.lead)+'</p><div class="actions">'+h.cta.map(([href,label],i)=>a(href,label,i?'button secondary':'button')).join('')+'</div></div>'+diagram+'</div></section><div class="status"><div class="wrap"><strong>'+esc(h.status)+'</strong><p>'+esc(h.boundary)+'</p></div></div><section class="section wrap"><h2>'+esc(h.section)+'</h2><div class="grid">'+h.cards.map(([href,title,desc],i)=>'<a class="card" href="'+esc(href)+'"><span class="index">0'+(i+1)+'</span><h3>'+esc(title)+'</h3><p>'+esc(desc)+'</p><span class="more">View page →</span></a>').join('')+'</div></section>';
-page('/',h.title,h.desc,home);
-for(const [path,title,desc,eyebrow,heading,lead,sections,next,nextLabel] of config.pages){
- const body='<div class="content-head"><div class="wrap"><p class="eyebrow">'+esc(eyebrow)+'</p><h1>'+esc(heading)+'</h1><p class="lead">'+esc(lead)+'</p></div></div><div class="wrap article-layout"><article class="article-body">'+sections.map(([t,p],i)=>'<section id="section-'+(i+1)+'"><h2>'+esc(t)+'</h2><p>'+esc(p)+'</p></section>').join('')+'</article><aside class="aside"><h2>On this page</h2><ul>'+sections.map(([t],i)=>'<li>'+a('#section-'+(i+1),t)+'</li>').join('')+'</ul><h2>Continue exploring</h2><p>'+a(next,nextLabel)+'</p><p>'+a('/','Return to overview')+'</p><p>Edition v0.1</p></aside></div>';
+
+const nav=[
+ ['/architecture/','Architecture'],
+ ['/program/','Research'],
+ ['/publications/','Publications'],
+ ['/governance/','Research standards']
+];
+const {page,finish}=site({key:'research',dir:import.meta.url,nav});
+const a=(href,label,cls='')=>'<a'+(cls?' class="'+esc(cls)+'"':'')+' href="'+esc(href)+'">'+esc(label)+'</a>';
+const p=s=>'<p>'+esc(s)+'</p>';
+const list=items=>'<ul class="research-list">'+items.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ul>';
+const related=(href,label)=>'<p class="related-link">'+a(href,label)+' →</p>';
+const formula=(notation,explanation)=>'<div class="formula"><p class="formula-label">Conceptual notation</p><p><code>'+esc(notation)+'</code></p><p>'+esc(explanation)+'</p></div>';
+const panel=(label,title,body)=>'<div class="research-panel"><p class="eyebrow">'+esc(label)+'</p><h3>'+esc(title)+'</h3>'+p(body)+'</div>';
+const section=(id,title,body)=>({id,title,body});
+const status='<div class="status"><div class="wrap"><strong>Research programme · v0.1</strong><p>Not a released model. RQ-001 is a research question under methodological review; the confirmatory study has not started. No confirmatory result or independent scientific validation is claimed.</p></div></div>';
+const source=(title,url,note)=>'<li>'+a(url,title)+'<p>'+esc(note)+'</p></li>';
+const sources='<ol class="source-list">'+[
+ source('Hafner et al. (2019), Learning Latent Dynamics for Planning from Pixels','https://proceedings.mlr.press/v97/hafner19a.html','ICML, PMLR 97. The authors describe action planning in a learned latent dynamics model. This motivates the predictive branch of our question; their results do not validate RQ-001.'),
+ source('Malik et al. (2019), Calibrated Model-Based Deep Reinforcement Learning','https://proceedings.mlr.press/v97/malik19a.html','ICML, PMLR 97. The work examines calibration of predictive uncertainty for planning. It motivates our distinction between a prediction and a reliable estimate of an event probability.'),
+ source('Fu et al. (2020; revised 2021), D4RL: Datasets for Deep Data-Driven Reinforcement Learning','https://arxiv.org/abs/2004.07219v4','Author preprint, version 4. The authors discuss benchmark design and the limitations of available offline data. The reference motivates attention to data support; we do not claim to use D4RL or reproduce its results.')
+].join('')+'</ol>';
+const diagram='<div class="diagram" aria-label="Conceptual predictive and direct decision pathways"><p class="diagram-caption">RQ-001 · two decision pathways</p><svg aria-hidden="true" viewBox="0 0 320 178" fill="none"><path d="M56 89H96M96 89V43H126M96 89V135H126M194 43H235V89H264M194 135H235V89" stroke="var(--signal)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><rect x="12" y="69" width="44" height="40" rx="8" fill="#17283f" stroke="var(--signal)" stroke-width="2"/><rect x="126" y="20" width="68" height="46" rx="7" fill="#17283f" stroke="var(--signal)" stroke-width="2"/><path d="M136 45 150 34 162 44 181 30M150 34 163 54 181 49" stroke="var(--signal)" stroke-width="1.5"/><rect x="126" y="112" width="68" height="46" rx="7" fill="#17283f" stroke="#a9bbd4" stroke-width="2"/><path d="M139 143V131M150 143V121M161 143V135M173 143V125M184 143V130" stroke="#a9bbd4" stroke-width="3"/><rect x="264" y="69" width="44" height="40" rx="8" fill="#17283f" stroke="var(--signal)" stroke-width="2"/><circle cx="286" cy="89" r="8" stroke="var(--signal)" stroke-width="2"/><path d="M282 89 286 93 292 84" stroke="var(--signal)" stroke-width="1.5" stroke-linecap="round"/></svg><ol><li>01<strong>Same input</strong>History + goal</li><li>02<strong>Two approaches</strong>Predictive / direct</li><li>03<strong>Same task</strong>Choose or abstain</li></ol><p class="diagram-note">Conceptual illustration, not an implemented model or an empirical comparison.</p></div>';
+const cards=items=>'<div class="grid">'+items.map(([href,title,desc],i)=>'<a class="card" href="'+esc(href)+'"><span class="index">0'+(i+1)+'</span><h3>'+esc(title)+'</h3>'+p(desc)+'<span class="more">Explore →</span></a>').join('')+'</div>';
+const home='<section class="hero"><div class="wrap hero-grid"><div><p class="eyebrow">WORLD ACTION MODEL · ORIGINAL RESEARCH</p><h1>Predictive action selection</h1><p class="lead">When does an explicit representation of the future improve the action a model chooses? Our research compares predictive and direct decision strategies under common information, risk and computational constraints.</p><div class="actions">'+a('/program/','Explore RQ-001','button')+a('/architecture/#formalization','View the research architecture','button secondary')+'</div></div>'+diagram+'</div></section>'+status+
+ '<section class="section wrap"><p class="eyebrow">THE RESEARCH QUESTION</p><h2>Prediction is not the same as decision quality.</h2><div class="research-prose">'+p('A model can represent plausible future states yet choose a poor action. It may predict irrelevant details, misestimate the chance of an adverse outcome or spend too much computation on a decision. A direct selector may instead learn the quantities needed for the choice without constructing a trajectory. Our question is whether explicit future representation provides a practically meaningful advantage when these alternatives face comparable conditions.')+p('We investigate a bounded decision problem, not a claim about every robot or every world model. The intended comparison preserves the information available to both approaches, separates utility from risk and considers the cost of the full decision procedure. The research is designed so that a negative or inconclusive result remains informative.')+'</div>'+
+ '<div class="research-panels">'+panel('PREDICTION','Represent possible futures','Model the consequences of candidate actions conditioned on the available history and goal. Distinguish uncertainty about an outcome from confidence in the prediction.')+panel('COMPARISON','Measure decisions, not only predictions','Compare an explicit predictive pathway with a serious direct alternative. Evaluate action utility, adverse outcomes, abstentions and resource use under shared conditions.')+panel('EVIDENCE','Keep the claim falsifiable','State the proposed hypothesis and evaluation rule before testing. Preserve limitations, report failed attempts and distinguish engineering observations from confirmatory scientific evidence.')+'</div></section>'+
+ '<section class="section wrap section-rule"><p class="eyebrow">RESEARCH DIRECTORY</p><h2>From the hypothesis to its evaluation</h2>'+cards([
+ ['/architecture/','Architecture and formalization','Observation history, action-conditioned futures, expected utility and risk-aware selection.'],
+ ['/program/#hypotheses','Research programme RQ-001','Competing hypotheses, matched comparators and the intended evaluation methodology.'],
+ ['/publications/','Publications and revisions','Scientific editions, review status, correction policy and contribution information.']
+ ])+'</section><section class="section wrap section-rule"><p class="eyebrow">RESEARCH INTEGRITY</p><h2>What is established today?</h2><div class="research-prose">'+p('The programme has defined a research question and proposed a controlled comparison. Development work on methods and engineering feasibility is not a completed scientific study. No manuscript or confirmatory result is released through this overview. We will distinguish an author-reported observation, an independently reviewed finding and a reproduced result when the relevant material is available.')+related('/program/#status','Read the current research status')+related('/governance/','Read our research standards')+'</div></section>';
+page('/','World Action Model — Predictive action selection','Original World Action Model research: predictive versus direct action selection, future representations, risk-aware decisions and controlled evaluation.',home);
+
+const pages=[
+ {
+ path:'/architecture/', title:'Predictive action architecture', desc:'The proposed World Action Model research architecture: shared observations, action-conditioned future representations, utility, risk and direct comparators.',
+ eyebrow:'RESEARCH ARCHITECTURE', heading:'Representing futures to select actions',
+ lead:'A conceptual architecture for testing the decision value of explicit future representations, rather than a claim about a deployed or validated model.',
+ sections:[
+ section('information','The information boundary',p('Both decision pathways begin from the same observation history and goal. A history may contain incomplete or noisy observations; access to hidden state, future observations or evaluation-only outcomes would invalidate a matched comparison. The learner must not be given information merely because the evaluator can compute it.')+p('A candidate is an action sequence evaluated at the current decision point. The research distinguishes a planned command from its realized consequence. This is a bounded, conceptual decision problem, not a physical robot-control interface.')),
+ section('future-representations','Action-conditioned future representations',p('The predictive pathway represents possible outcomes conditional on a candidate sequence. A representation may retain the aspects of future state needed for the objective while suppressing irrelevant detail. It must still account for uncertainty: two candidate sequences with the same average value can have different probabilities of an adverse outcome.')+p('A useful future representation should therefore be evaluated through the quality of the resulting choices, not solely through reconstruction or prediction error. More accurate prediction is not automatically more useful for choosing actions.')+related('/program/#hypotheses','See the competing research hypotheses')),
+ section('formalization','Mathematical framing of the decision',p('Let h denote the observation history, g the goal, a a candidate action sequence and z a possible future outcome. These symbols provide a conceptual reading of the proposed research design; they are not a frozen protocol, a new theorem or an empirical result.')+
+ formula('pθ(z | h, g, a)','The predictive pathway represents an outcome distribution conditional on information and action.')+
+ formula('Û(a) = E[J(z, a)] ; r̂(a) = P(C | h, g, a)','Utility J summarizes the chosen objective; C is an adverse event such as a collision in the bounded research task. Expected utility and event probability are distinct quantities.')+
+ formula('Choose a* ∈ arg max Û(a), subject to r̂(a) ≤ τ.','The conceptual selector chooses the best estimated utility among eligible sequences. A prespecified risk threshold τ is part of the future protocol. If none is eligible, the procedure abstains. Estimated risk is not a guarantee of safety.')+
+ p('The direct comparator estimates utility and risk from the same available history, goal and candidate sequence without explicitly rolling out future states. This makes the comparative question about the decision procedure rather than the mere presence of predictions.')),
+ section('comparators','Two main pathways and diagnostic controls','<div class="research-panels two">'+panel('PREDICTIVE','Explicit outcome representation','Score candidate sequences from a representation of possible future states and their consequences.')+panel('DIRECT','Direct utility and risk estimation','Learn decision-relevant scores without an explicit future-state trajectory. It must be a serious, capacity-appropriate comparison, not a deliberately weak baseline.')+'</div>'+p('Simpler single-step and statistical controls can help interpret the comparison. They do not replace the primary direct alternative. The comparison must account for training information, capacity, calibration, search opportunity and computational limits before attributing an observed difference to architecture.')+related('/program/#comparators','Read the comparator design')),
+ section('uncertainty','Calibration and the cost of a choice',p('Risk probabilities require evaluation against observed event frequencies. If probabilities are systematically inaccurate, the constraint may accept risky choices or reject useful choices. Calibration should use data separate from configuration selection and evaluation.')+p('A decision procedure also consumes finite computation. A model that needs more time or memory for prediction may perform differently once its selection procedure is measured under a fixed resource envelope. The full procedure matters: preprocessing, training, selection, calibration and inference must not be treated as free.')+related('/program/#methodology','See the proposed evaluation methodology')),
+ section('prior-work','Scientific context',p('Model-based planning, calibration and offline evaluation are established research areas. These primary sources provide context for the questions we investigate; they do not establish priority, endorsement or evidence for our own hypotheses.')+sources),
+ section('execution-boundary','Research and execution remain separate',p('A research recommendation is not authorization to actuate a robot, to allocate a compute node or to deploy a trained model. Operational execution, evidence custody and physical safety require their own qualification. No such permission follows from this page.')+related('https://wam.run/','Execution research'))
+ ], related:[['/program/','RQ-001 research programme'],['/governance/#evidence','Evidence standards'],['https://worldactionmodels.org/','World Action Models knowledge platform']]
+ },
+ {
+ path:'/program/',title:'RQ-001: Predictive action selection',desc:'RQ-001 tests whether explicit future representations improve bounded decisions against a strong direct selector, with matched information, risk and resources.',
+ eyebrow:'RESEARCH PROGRAMME · RQ-001',heading:'Does prediction improve action selection?',
+ lead:'RQ-001 proposes a controlled comparison between an action-conditioned predictive procedure and a direct sequence selector. The objective is a practically meaningful decision advantage, not a ranking of all model families.',
+ sections:[
+ section('question','The scientific question',p('Under partial observability and finite computation, does an explicit future representation improve the utility of selected actions relative to a strong direct selector? The comparison concerns the chosen action under defined conditions. A successful result would be bounded by those conditions and would not establish universal superiority.')+p('A future representation can be informative about dynamics while still failing to improve the decision. For this reason the intended evaluation separates decision utility, adverse outcomes, calibration, coverage and resource use.')+related('/architecture/#formalization','Conceptual mathematical framing')),
+ section('hypotheses','Competing hypotheses, not a predetermined winner','<div class="research-panels two">'+panel('PROPOSED HYPOTHESIS','Predictive advantage','Explicit action-conditioned future representation can yield a practically meaningful improvement in decision utility while satisfying the proposed risk and resource guards.')+panel('COMPETING HYPOTHESIS','Direct selection sufficiency','A well-qualified direct selector may remain within the prespecified practical utility margin, without explicit future-state rollouts, while meeting its own risk and resource guards.')+'</div>'+p('The alternatives must be assessed against prespecified practical margins and uncertainty. A directional improvement alone is not sufficient if another required guard fails. Failure to support one hypothesis is not evidence that the other has been established; the comparison can be inconclusive. The exact decision rules remain subject to methodological review before protocol freeze.')),
+ section('comparators','Matched comparator design',p('The primary comparison uses a predictive pathway and a direct pathway trained and assessed with comparable information and constraints. The direct alternative should be capable enough to learn the utility and risk relevant to the task. Diagnostic controls are interpreted separately and cannot stand in for the strong direct comparator.')+list(['Use common observation and goal information, matched available training outcomes and paired evaluation conditions.','Specify configuration search opportunity, eligibility and resource constraints before examining assessment outcomes. Equal configuration counts do not by themselves establish equal capacity or fairness.','Account for complete scheduled attempts, including failed training, timeouts, invalid outputs and abstentions. Avoid changing the candidate set after observing assessment results.'])+related('/architecture/#comparators','Compare the architectural pathways')),
+ section('methodology','Proposed controlled evaluation',p('The research uses a bounded synthetic branching decision task as a design direction. It is intended to make candidate actions and their consequences independently assessable under controlled conditions. A synthetic task is not a physical simulator validation or a claim about performance on real robots.')+
+ list(['Separate training, selection, calibration and untouched assessment by families rather than treating related branches as independent observations. A future test population must be protected from earlier development exposure.','Pair the alternatives on the same permitted evaluation conditions. Preserve family-level uncertainty instead of treating a large number of correlated branches as independent evidence.','Keep evaluator-only information outside the decision procedure. Preserve source, configuration and evaluation provenance so that the assessment can be checked against its exact conditions.'])+p('The intended endpoint is paired decision utility on shifted test conditions, with adverse-event risk, coverage, calibration and resource constraints reported alongside it. Final allocation, statistical precision and full resource qualification are unresolved.')),
+ section('evidence','How a result would be interpreted',p('A useful evaluation must show more than a mean score. It should report uncertainty, the number and scope of scheduled attempts, missed or invalid observations, abstentions and the measurement basis for each metric. A missing measurement is not a zero-valued result; an invalid study cannot establish a scientific contradiction.')+p('An engineering check can verify software behavior or resource arithmetic. A development observation can guide a prospective design. Neither is confirmatory evidence for the proposed hypothesis. Independent review and reproduction are further distinct claims.')+related('/governance/#evidence','Evidence and reporting standards')),
+ section('status','Current scientific status',p('RQ-001 is a proposed research programme. The confirmatory protocol has not been frozen or registered, the study has not started and no confirmatory findings are available. Comparator adequacy, calibration, data independence, statistical precision and computational qualification remain matters for review.')+p('This overview deliberately does not publish private protocol drafts, development datasets, model weights, numerical laboratory results or unapproved manuscripts. When an exact scientific edition is approved for publication, its status and limitations will accompany it.')+related('/publications/#published-editions','See the publication record'))
+ ], related:[['/architecture/','Research architecture'],['/governance/','Research standards'],['/publications/','Publications and review']]
+ },
+ {
+ path:'/publications/',title:'Publications and review',desc:'Publication availability, version history, review, correction and scientific contribution policies for original World Action Model research.',
+ eyebrow:'SCIENTIFIC RECORD',heading:'Publications and review',
+ lead:'A publication record for original research, with a clear distinction between an approved edition, a proposed scientific claim and its review status.',
+ sections:[
+ section('published-editions','Published editions','<div class="empty-record"><p class="record-label">Publication status</p><h3>No published research articles yet.</h3>'+p('The research programme and architecture overview are available as informational pages. They are not scientific articles, peer-reviewed publications or reports of a completed experiment.')+related('/program/','Read the research programme')+'</div>'),
+ section('versions','Versions and citation',p('Future public scientific editions will carry an explicit version, publication date, authorship, source references and review status. The first public edition may be labelled v0.1; that public edition is distinct from any earlier internal draft revision. A version label is not an approval or a peer-review certificate.')+p('A material revision must be identifiable as a new edition, with a link to the superseded edition and an explanation of what changed. Citations should identify the exact edition rather than silently resolving to the newest version.')),
+ section('review','Scientific review',p('Open for review, internally reviewed, independently reviewed and independently reproduced are different states. Independent review requires an identified scope and version, relevant expertise and conflict-of-interest assessment. We do not present our own review as independent, or a request for review as a completed review.')+p('There is no active public manuscript review round through this website at present. Future review instructions will accompany an approved edition.')+related('/governance/#independence','Read the independence standard')),
+ section('corrections','Corrections and withdrawals',p('A substantive correction should identify the affected edition and claim, explain the reason and preserve the historical record when disclosure permits. Withdrawal or invalidation should be visible with its scope; it must not be silently rewritten as a corrected result.')+p('Where an observation becomes unavailable because of access or retention, the publication record must not infer that the observation was false or that exposure to data has been erased.')+related('/governance/#corrections','Read the correction policy')),
+ section('contributions','Scientific contributions',p('Future calls for contributions will define the scientific question, relevant version, scope, review process and conditions for attribution and disclosure. Contribution is distinct from endorsement, authorship, independent review or permission to access research resources.')+p('No public manuscript submission or review intake is open on this site yet. Do not send confidential data or unpublished third-party material in public feedback.')+related('/governance/#contributions','Read contribution requirements'))
+ ], related:[['/program/','Research programme'],['/governance/#independence','Review and independence'],['/governance/#corrections','Corrections'],['/governance/#contributions','Scientific contributions']]
+ },
+ {
+ path:'/governance/',title:'Research methodology and standards',desc:'Scientific claims, methodological review, evidence provenance, revisions and contributions in the World Action Model research programme.',
+ eyebrow:'RESEARCH STANDARDS',heading:'Standards for verifiable research',
+ lead:'We distinguish scientific hypotheses from empirical evidence, internal engineering validation from independent review, and historical records from currently authorized disclosure.',
+ sections:[
+ section('claims','Claims and falsifiability',p('A hypothesis must state the conditions under which it could be supported or contradicted. A proposed mechanism, a mathematical illustration and an observed measurement are different kinds of claim. Do not turn a design choice into a scientific conclusion, or a conditional statement into a claim of general validity.')+p('A negative or inconclusive outcome can be informative. Missing or invalid observations must not be interpreted as a falsification of the scientific hypothesis.')+related('/program/#hypotheses','Competing RQ-001 hypotheses')),
+ section('evidence','Evidence and reproducibility',p('A scientific record should identify the exact observation, source, method, version, metric basis and limitations. Resource measurements should include the relevant environment and accounting scope. Reporting should retain the failures and denominators necessary to interpret a result.')+list(['Method proposal: specifies an intended procedure; no observation is implied.','Engineering or development observation: records a bounded check or exploratory result, not a confirmatory finding.','Confirmatory assessment: requires an approved study, a frozen protocol and admissible evidence; review and independent reproduction remain separate.'])+p('A historical observation does not establish present access, rights or operational authority. An exact source reference is necessary for verification but does not by itself prove correctness.')+related('/program/#evidence','Interpretation in RQ-001')),
+ section('independence','Independence and review',p('Relevant expertise, the exact version reviewed, the scope of the review and conflicts of interest should be recorded. An author or project operator reviewing their own work provides first-party assessment, not independent validation.')+p('A review can recommend revision, identify limitations or reject a claim. A recommendation does not by itself certify scientific truth, publication eligibility or reproduction.')+related('/publications/#review','Publication review status')),
+ section('corrections','Versioning, corrections and lifecycle',p('The original edition and its limitations must remain distinguishable from any successor. Substantive changes should be associated with an explicit version and rationale. A new review applies to the version reviewed, not automatically to subsequent changes.')+p('Corrections, invalidation and withdrawal should be recorded without quietly converting earlier failed or missing evidence into a result. A loss of access is distinct from a change in scientific interpretation.')+related('/publications/#versions','Publication version policy')),
+ section('contributions','Scientific contributions and attribution',p('A contribution should identify the research question, exact record or edition, proposed change, evidence or reasoning, and any relevant conflict or rights limitation. Attribution and any authorship decision need an accountable review; neither follows from a comment alone.')+p('Public review and contribution intake will be announced with an eligible publication or scoped call. Do not circulate confidential data or private manuscripts through public channels. No review invitation or acceptance is implied by this overview.')+related('/publications/#contributions','Contribution status')),
+ section('ownership','Research, knowledge and execution',p('WorldActionModel.org is the home of original research hypotheses and scientific work. WorldActionModels.org provides knowledge and model context; wam.run addresses reproducibility, evidence and execution. Each has a separate role. A registry entry, a run record or a publication is not permission to control a physical system.')+p('This site presents the research programme. Public scientific editions require their own editorial and disclosure decision; this informational overview is not a parallel publication archive.'))
+ ], related:[['/publications/','Publications and review'],['/program/','RQ-001 programme'],['https://worldactionmodels.org/','Knowledge'],['https://wam.run/','Execution']]
+ }
+];
+
+for(const item of pages){
+ const {path,title,desc,eyebrow,heading,lead,sections,related:links}=item;
+ const toc='<nav class="chapter-nav" aria-label="On this page"><p class="chapter-label">On this page</p><ul>'+sections.map(s=>'<li>'+a('#'+s.id,s.title)+'</li>').join('')+'</ul></nav>';
+ const body='<div class="content-head"><div class="wrap"><p class="breadcrumbs">'+a('/','Research home')+' <span aria-hidden="true">/</span> '+esc(eyebrow)+'</p><p class="eyebrow">'+esc(eyebrow)+'</p><h1>'+esc(heading)+'</h1><p class="lead">'+esc(lead)+'</p></div></div><div class="wrap article-layout"><article class="article-body">'+toc+sections.map(s=>'<section id="'+esc(s.id)+'"><h2>'+esc(s.title)+'</h2>'+s.body+'</section>').join('')+'</article><aside class="aside"><h2>Related research</h2><ul>'+links.map(([href,label])=>'<li>'+a(href,label)+'</li>').join('')+'</ul><p>Programme overview v0.1. Not a scientific article edition.</p><p>'+a('/','Return to overview')+'</p></aside></div>';
  page(path,title,desc,body);
 }
 finish();

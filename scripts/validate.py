@@ -20,7 +20,9 @@ class Page(HTMLParser):
   if tag=='meta' and a.get('name')=='description':self.desc.append(a.get('content'))
   if tag=='h1':self.h1+=1
   if tag=='title':self.in_title=True
-  if 'id' in a:self.ids.add(a['id'])
+  if 'id' in a:
+   require(a['id'] not in self.ids,f'Duplicate ID: {a["id"]}')
+   self.ids.add(a['id'])
  def handle_endtag(self,tag):
   if tag=='title':self.in_title=False
  def handle_data(self,data):
@@ -68,7 +70,13 @@ for f in files:
  for link in p.links:
   u=urlparse(link)
   if link.startswith('#'):require(link[1:] in p.ids,f'Broken fragment {link} in {f}')
-  elif link.startswith('/') and not link.startswith('//'):require(local(u.path),f'Broken local link {link} in {f}')
+  elif link.startswith('/') and not link.startswith('//'):
+   require(local(u.path),f'Broken local link {link} in {f}')
+   if u.fragment:
+    target=dist/u.path.lstrip('/')
+    if u.path.endswith('/'):target=target/'index.html'
+    target_page=Page();target_page.feed(target.read_text())
+    require(u.fragment in target_page.ids,f'Broken cross-page fragment {link} in {f}')
   elif u.hostname==host:require(u.scheme=='https' and local(u.path or '/'),f'Broken same-site URL {link}')
   else:
    require(u.scheme=='https' and bool(u.hostname),f'Unsupported link {link}')
@@ -78,3 +86,30 @@ require(cross==set(policy['peer_hosts']),'Missing peer reference')
 require('Not a released model' in (dist/'index.html').read_text(),'Research disclaimer missing')
 require(not (root/'contracts').exists() and not (root/'registry.json').exists(),'Foreign ownership')
 print(f'PASS {host}: {len(seen)} owned pages, {len(indexable) if indexing else 0} indexable, exact sitemap, security policy, valid links, role boundaries.')
+
+# PUBLIC-02A: the informational frontend does not contain manuscript editions or private workspace output.
+expected_sections={
+ '/architecture/':{'information','future-representations','formalization','comparators','uncertainty','prior-work','execution-boundary'},
+ '/program/':{'question','hypotheses','comparators','methodology','evidence','status'},
+ '/publications/':{'published-editions','versions','review','corrections','contributions'},
+ '/governance/':{'claims','evidence','independence','corrections','contributions','ownership'},
+}
+for path,ids in expected_sections.items():
+ f=dist/path.strip('/')/'index.html';parsed=Page();raw=f.read_text();parsed.feed(raw)
+ require(ids<=parsed.ids,f'Missing scientific navigation: {path}')
+ require('Programme overview v0.1. Not a scientific article edition.' in raw,f'Missing edition boundary: {path}')
+home=(dist/'index.html').read_text()
+require('Prediction is not the same as decision quality.' in home and 'the confirmatory study has not started' in home,'Homepage scientific scope')
+architecture=(dist/'architecture'/'index.html').read_text()
+require('pθ(z | h, g, a)' in architecture and 'Conceptual notation' in architecture and 'estimated risk is not a guarantee of safety' in architecture.lower(),'Conceptual mathematical scope')
+for primary in ('https://proceedings.mlr.press/v97/hafner19a.html','https://proceedings.mlr.press/v97/malik19a.html','https://arxiv.org/abs/2004.07219v4'):
+ require(primary in architecture,f'Missing exact primary reference {primary}')
+program=(dist/'program'/'index.html').read_text()
+require(all(x in program for x in ('Predictive advantage','Direct selection sufficiency','the study has not started','no confirmatory findings are available','inconclusive')),'RQ-001 hypothesis/state boundary')
+publications=(dist/'publications'/'index.html').read_text()
+require('No published research articles yet.' in publications and 'No public manuscript submission or review intake is open' in publications,'Publication and intake state')
+require('/publications/' not in indexable,'Empty publication index must remain noindex')
+for f in files:
+ raw=f.read_text()
+ require(not any(x in raw for x in ('/workspace/','docs/research/RQ-001','/actions/runs/','WAM-SYNC-','WAM-ED-','/pull/8','RunEvidence','<meta name="citation_','application/ld+json')),'Unadmitted technical or scholarly metadata in public output')
+print('PASS PUBLIC-02A: five retained routes, scientific section navigation, conceptual notation, primary references, competing hypotheses, publication/review boundaries, no private workspace or article metadata.')
