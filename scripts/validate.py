@@ -1,5 +1,6 @@
 """Standalone acceptance: no network or other repository needed."""
-import hashlib,json,re,sys
+import hashlib,json,re,sys,os
+import xml.etree.ElementTree as ET
 from pathlib import Path
 from html.parser import HTMLParser
 from urllib.parse import urlparse
@@ -30,14 +31,26 @@ def local(path):
  require(not any(x=='..' for x in path.split('/')),f'Unsafe path: {path}')
  p=dist/path.lstrip('/');return (p/'index.html').is_file() if path.endswith('/') else p.is_file()
 config=json.loads((root/'vercel.json').read_text())
+indexing=policy['indexing'] is True and os.environ.get('VERCEL_ENV')=='production' and os.environ.get('VERCEL_GIT_COMMIT_REF')=='main'
+indexable=set(policy['indexable_routes'])
+require(bool(indexable) and len(indexable)==len(policy['indexable_routes']) and indexable<=set(policy['owned_routes']),'Invalid indexable allowlist')
 require(config['outputDirectory']=='dist' and not config.get('redirects') and not config.get('rewrites'),'Independent static deploy')
-require(any(h['key']=='X-Robots-Tag' and 'noindex' in h['value'] for rule in config['headers'] for h in rule['headers']),'Missing noindex header')
-require(not (dist/'sitemap.xml').exists(),'No sitemap before release')
-require(policy['indexing'] is False,'Indexing must remain deferred until public SEO acceptance')
+require(any(h['key']=='X-Robots-Tag' and 'noindex' in h['value'] and rule.get('missing')==[{'type':'host','value':'^'+host.replace('.','\\.')+'$'}] for rule in config['headers'] for h in rule['headers']),'Missing noncanonical-host noindex')
+required_headers={'Content-Security-Policy','X-Content-Type-Options','X-Frame-Options','Referrer-Policy','Permissions-Policy'}
+require(required_headers<={h['key'] for rule in config['headers'] if not rule.get('missing') for h in rule['headers']},'Missing security headers')
+require((dist/'sitemap.xml').is_file()==indexing,'Sitemap build environment mismatch')
+robots=(dist/'robots.txt').read_text()
+require(('Sitemap: https://'+host+'/sitemap.xml' in robots)==indexing,'Robots sitemap mismatch')
+if indexing:
+ ns={'s':'http://www.sitemaps.org/schemas/sitemap/0.9'}
+ locs=[e.text for e in ET.parse(dist/'sitemap.xml').findall('s:url/s:loc',ns)]
+ require(len(locs)==len(indexable) and set(locs)=={'https://'+host+p for p in indexable},'Sitemap must match exact indexable routes')
+require(policy['indexing'] is True,'Missing explicit index policy')
 require((dist/'favicon.svg').is_file() and (dist/'robots.txt').is_file(),'Missing local identity assets')
-require(all(f.suffix in ('.html','.css','.svg','.txt') for f in dist.rglob('*') if f.is_file()),'Unexpected public file type')
-require({f.relative_to(dist).as_posix() for f in dist.rglob('*') if f.is_file() and f.suffix!='.html'}=={'styles.css','favicon.svg','robots.txt'},'Unexpected public assets')
-require(all('<script' not in f.read_text().lower() for f in dist.rglob('*.html')),'Executable scripts not admitted')
+require(all(f.suffix in ('.html','.css','.svg','.txt','.xml') for f in dist.rglob('*') if f.is_file()),'Unexpected public file type')
+expected_assets={'styles.css','favicon.svg','robots.txt'}|({'sitemap.xml'} if indexing else set())
+require({f.relative_to(dist).as_posix() for f in dist.rglob('*') if f.is_file() and f.suffix!='.html'}==expected_assets,'Unexpected public assets')
+require(all(not re.search(r'<(?:script|iframe|object|embed|form)\b|<[^>]+\s(?:on[a-z]+|style)\s*=',f.read_text(),re.I) for f in dist.rglob('*.html')),'Active or inline content not admitted')
 require(all('property="og:url"' in f.read_text() for f in dist.rglob('*.html')),'Missing canonical social metadata')
 require(all(not any(marker in x.read_text() for marker in ('public frontend candidate','candidate public surface','this preview','shared editorial CMS','candidate information only')) for x in dist.rglob('*.html')),'Internal release wording in public output')
 require((dist/'styles.css').is_file(),'Local styles missing')
@@ -47,7 +60,7 @@ files=sorted(dist.rglob('*.html'));seen=set();titles=set();descriptions=set();bo
 for f in files:
  raw=f.read_text();p=Page();p.feed(raw);path=route(f);canonical='https://'+host+path
  require(p.canonical==[canonical],f'Wrong canonical {f}: {p.canonical}')
- require(p.robots==['noindex,follow'] and p.h1==1 and len(p.desc)==1 and bool(p.desc[0]) and bool(p.title),f'Page metadata {f}')
+ require(p.robots==['index,follow' if indexing and path in indexable else 'noindex,follow'] and p.h1==1 and len(p.desc)==1 and bool(p.desc[0]) and bool(p.title),f'Page metadata {f}')
  require('content' in p.ids and 'lang="en"' in raw and p.css==['/styles.css'],f'Shell {f}')
  body=hashlib.sha256(raw.split('<main id="content">',1)[1].split('</main>',1)[0].encode()).hexdigest()
  require(path not in seen and p.title not in titles and p.desc[0] not in descriptions and body not in bodies,f'Duplicate page {f}')
@@ -64,4 +77,4 @@ require(seen==set(policy['owned_routes']),f'Route mismatch: {seen ^ set(policy["
 require(cross==set(policy['peer_hosts']),'Missing peer reference')
 require('Not a released model' in (dist/'index.html').read_text(),'Research disclaimer missing')
 require(not (root/'contracts').exists() and not (root/'registry.json').exists(),'Foreign ownership')
-print(f'PASS {host}: {len(seen)} owned pages, unique canonical/title/description/body, valid internal links, 2 peer references, noindex, standalone build, role boundaries.')
+print(f'PASS {host}: {len(seen)} owned pages, {len(indexable) if indexing else 0} indexable, exact sitemap, security policy, valid links, role boundaries.')
