@@ -16,15 +16,15 @@ const config = {
     ],
     [
       "/governance/",
-      "Governance"
+      "Research standards"
     ]
   ],
   "home": {
-    "title": "Research on world action models",
+    "title": "World Action Model — Predictive action research",
     "desc": "An independent research programme investigating predictive representations, action selection and reproducible evaluation.",
-    "eyebrow": "RESEARCH",
-    "headline": "Research on predictive action",
-    "lead": "We investigate whether explicit representations of possible futures improve decisions. Our research starts with falsifiable questions, strong comparisons and transparent evidence.",
+    "eyebrow": "WORLD ACTION MODEL",
+    "headline": "Predictive action research",
+    "lead": "We study whether predicting the consequences of candidate actions improves decision-making. Our first research question compares an action-conditioned predictive model with a direct sequence selector using matched information.",
     "cta": [
       [
         "/program/",
@@ -35,29 +35,29 @@ const config = {
         "Architecture"
       ]
     ],
-    "status": "Research proposal · v0.1",
-    "boundary": "Not a released model. No trained WAM, confirmed advantage or physical robot capability is claimed.",
+    "status": "Research programme · v0.1",
+    "boundary": "Not a released model. The first confirmatory study has not started.",
     "diagram": [
       "Observe",
       "Predict",
       "Select"
     ],
-    "section": "Research programme",
+    "section": "Research",
     "cards": [
       [
         "/program/",
-        "Research programme",
-        "RQ-001 examines predictive action selection against a competitive direct alternative."
+        "RQ-001",
+        "Predictive action selection versus a direct selector."
       ],
       [
         "/architecture/",
         "Architecture",
-        "Explore observation, action-conditioned future representations, selection and authority boundaries."
+        "Observation history, predictions and action selection."
       ],
       [
         "/publications/",
-        "Publications & review",
-        "Research publications, their versions and review status."
+        "Publications",
+        "Research documents and their review status."
       ]
     ]
   },
@@ -65,110 +65,110 @@ const config = {
     [
       "/architecture/",
       "Predictive action architecture",
-      "A proposed architecture separating observation, prediction, action selection and authorization.",
-      "Architecture / proposal",
-      "A proposed architecture for predictive action",
-      "We study prediction as a component of decision-making, not as permission to operate a physical system.",
+      "Our proposed architecture separates the information available to a decision-maker, the prediction of possible outcomes and the selection of an action sequence.",
+      "ARCHITECTURE",
+      "Predictive action architecture",
+      "Our proposed architecture separates the information available to a decision-maker, the prediction of possible outcomes and the selection of an action sequence.",
       [
         [
           "Observation",
-          "A decision begins with an explicit observation history. Uncertainty, incomplete information and source provenance must remain visible."
+          "A decision starts from a history of observations and a goal. The predictive model and its direct comparator should receive the same information."
         ],
         [
-          "Prediction",
-          "Candidate actions condition possible future outcomes. A representation may be structured or learned; its useful information and calibration must be tested."
+          "Action-conditioned prediction",
+          "For each candidate action sequence, the model represents possible future states and uncertainty. Evaluation must distinguish useful predictions from confident but inaccurate ones."
         ],
         [
-          "Selection",
-          "Compare candidate sequences against a declared objective, resource limits and safety constraints. A direct selector is a genuine competing approach."
+          "Decision-making",
+          "An action selector scores candidate sequences against the objective and relevant constraints. A direct selector can estimate these scores without an explicit future-state representation; its performance is the comparison of interest."
         ],
         [
-          "Authorization",
-          "A prediction or selected sequence is only a proposal. External execution and independent safety checks belong to a separate authority boundary."
+          "Execution boundary",
+          "The research output is a proposed action, not permission to control a robot. Execution and physical safety require separate authorization."
         ]
       ],
       "/program/",
-      "Read the research question"
+      "RQ-001"
     ],
     [
       "/program/",
-      "Research programme: RQ-001",
-      "The scientific question, comparison principles and current experimental readiness for WAM research.",
-      "Research / RQ-001",
-      "Research programme",
-      "RQ-001 asks whether explicit future representations offer a practically meaningful decision advantage over a strong direct selector.",
+      "RQ-001: predictive action versus direct selection",
+      "Does explicit prediction of future states improve bounded decision-making compared with a strong direct sequence selector?",
+      "RESEARCH QUESTION",
+      "RQ-001: predictive action versus direct selection",
+      "Does explicit prediction of future states improve bounded decision-making compared with a strong direct sequence selector?",
       [
         [
-          "Question",
-          "Does a predictive representation improve decision quality when both approaches receive comparable information and search opportunity? A negative or inconclusive result is scientifically useful."
+          "Study design",
+          "The proposed comparison uses matched observations, comparable opportunities to select configurations, family-disjoint evaluation and paired measurements. The intended endpoint is decision utility on shifted test conditions, with collision risk and resource use considered separately."
         ],
         [
-          "Method",
-          "The proposed comparison uses matched observations, family-disjoint evaluation, paired analysis and prespecified resource constraints. Methodology and comparator adequacy remain under review."
+          "Competing explanations",
+          "A direct selector may perform just as well without generating an explicit future representation. The comparison must account for model capacity, training exposure and selection opportunity rather than attribute every performance difference to architecture."
         ],
         [
-          "Status",
-          "The scientific protocol is not frozen, registered or started. Engineering tests do not establish a scientific result."
+          "Current state",
+          "The protocol is under methodological review. It has not been frozen or registered, and no confirmatory study has started."
         ],
         [
-          "Next evidence",
-          "The experimental design requires independent review before the study can begin. We will report failures and limitations as well as successful results."
+          "Reporting",
+          "Results will need to include uncertainty, failures and the experimental conditions under which they were obtained. A negative or inconclusive result remains an informative outcome."
         ]
       ],
       "/publications/",
-      "Publication and review policy"
+      "Publications"
     ],
     [
       "/publications/",
-      "Publications and review",
-      "Versioned publication policy and independent review status for World Action Model research.",
-      "Publications / v0.1",
-      "Publications and review",
-      "Research publications should identify their exact version, authorship, sources, assumptions, claims and review status.",
+      "Publications",
+      "Research manuscripts will appear here with their authors, version, sources and review status.",
+      "RESEARCH",
+      "Publications",
+      "Research manuscripts will appear here with their authors, version, sources and review status.",
       [
         [
-          "Publication status",
+          "Availability",
           "No research manuscripts have been published on this site yet."
         ],
         [
-          "Open review",
-          "We distinguish public comments from independent scientific review. An open-for-review manuscript is not independently peer-reviewed by default."
+          "Review",
+          "An article marked open for review has not necessarily undergone independent scientific review."
         ],
         [
           "Corrections",
-          "A correction should identify the affected edition and preserve historical meaning. A publication is not an authorization to conduct experiments or execute actions."
+          "Substantive corrections will be associated with an identifiable edition."
         ]
       ],
       "/governance/",
-      "Read governance principles"
+      "Research standards"
     ],
     [
       "/governance/",
-      "Research governance",
-      "Principles for scientific transparency, reproducibility, independent criticism and bounded execution.",
-      "Governance",
-      "Research governance",
-      "The research programme separates proposals, observations, conclusions and authority. Each has a different evidentiary burden.",
+      "Research standards",
+      "The project distinguishes scientific hypotheses from empirical evidence, and editorial review from independent replication.",
+      "GOVERNANCE",
+      "Research standards",
+      "The project distinguishes scientific hypotheses from empirical evidence, and editorial review from independent replication.",
       [
         [
-          "Falsifiability",
-          "Specify what would support, contradict or leave a claim unresolved. Do not equate missing evidence with a scientific refutation."
+          "Scientific claims",
+          "State the conditions under which a claim could be supported or contradicted. Missing or invalid observations are not evidence that the hypothesis is false."
         ],
         [
-          "Independence",
-          "A favourable internal review is not an independent review. Competence, scope and conflicts of interest require separate assessment."
+          "Independent review",
+          "A review of our own work does not establish independence. Relevant expertise, conflicts of interest and the reviewed version must be identified."
         ],
         [
           "Provenance",
-          "Identify exact versions and distinguish author-reported claims from independently reproduced observations."
+          "Report the sources, methods, artifact versions and limitations behind each observation. Distinguish reported results from independently reproduced observations."
         ],
         [
-          "Scope",
-          "World Action Model research, the Knowledge reference and the Execution lab have different responsibilities. A cross-link is not an endorsement or operational grant."
+          "Project scope",
+          "Research addresses hypotheses and methods; the Knowledge platform catalogues scientific information; the Execution platform describes reproducibility and run evidence."
         ]
       ],
       "/program/",
-      "Explore the research programme"
+      "RQ-001"
     ]
   ]
 };
