@@ -7,12 +7,13 @@
     "/",
     "/architecture/",
     "/program/",
+    "/publications/",
     "/governance/"
   ],
   "peer_hosts": [
     "worldactionmodels.org",
     "wam.run"
   ],
-  "release_state": "foundation-preview",
+  "release_state": "public-informational-v0.1",
   "indexing": false
 }
