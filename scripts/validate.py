@@ -62,8 +62,8 @@ if indexing:
  require(len(locs)==len(indexable) and set(locs)=={'https://'+host+p for p in indexable},'Sitemap must match exact indexable routes')
 require(policy['indexing'] is True,'Missing explicit index policy')
 require((dist/'favicon.svg').is_file() and (dist/'robots.txt').is_file(),'Missing local identity assets')
-require(all(f.suffix in ('.html','.css','.svg','.txt','.xml','.json') for f in dist.rglob('*') if f.is_file()),'Unexpected public file type')
-expected_assets={'styles.css','favicon.svg','robots.txt'}|({'sitemap.xml','llms.txt','discovery.json'} if indexing else set())
+require(all(f.suffix in ('.html','.css','.svg','.txt','.xml','.json','.jsonld') for f in dist.rglob('*') if f.is_file()),'Unexpected public file type')
+expected_assets={'styles.css','favicon.svg','robots.txt'}|({'sitemap.xml','llms.txt','discovery.json','entities.jsonld'} if indexing else set())
 proof_key=os.environ.get('WAM_INDEXNOW_KEY','') if indexing else ''
 if proof_key:
  require(re.fullmatch(r'[A-Za-z0-9-]{8,128}',proof_key) is not None,'Invalid IndexNow proof configuration')
@@ -71,7 +71,22 @@ if proof_key:
  expected_assets.add(proof_file)
  require((dist/proof_file).is_file() and (dist/proof_file).read_bytes()==proof_key.encode('ascii'),'Missing or incorrect IndexNow proof')
 require({f.relative_to(dist).as_posix() for f in dist.rglob('*') if f.is_file() and f.suffix!='.html'}==expected_assets,'Unexpected public assets')
-require(all(not re.search(r'<(?:script|iframe|object|embed|form)\b|<[^>]+\s(?:on[a-z]+|style)\s*=',f.read_text(),re.I) for f in dist.rglob('*.html')),'Active or inline content not admitted')
+project_url='https://italiarobotica.it/ricerca/wam'
+project_id=project_url+'#project'
+website_id='https://'+host+'/#website'
+site_names={'research':'World Action Model','knowledge':'World Action Models','run':'wam.run'}
+project_node={'@id':project_id,'@type':'ResearchProject','name':'World Action Models','alternateName':'WAM','url':project_url,'subjectOf':[{'@id':u+'#webpage'} for u in ('https://worldactionmodel.org/','https://worldactionmodels.org/','https://wam.run/',project_url)]}
+website_node={'@id':website_id,'@type':'WebSite','url':'https://'+host+'/','name':site_names[key],'inLanguage':'en','about':{'@id':project_id}}
+def entity_page(url,title,description):
+ return {'@id':url+'#webpage','@type':'WebPage','url':url,'name':title,'description':description,'inLanguage':'en','isPartOf':{'@id':website_id},'about':{'@id':project_id}}
+def graph(nodes):
+ return {'@context':'https://schema.org','@graph':nodes}
+require((dist/'entities.jsonld').is_file()==indexing,'Entity graph release environment mismatch')
+if indexing:
+ entities=json.loads((dist/'entities.jsonld').read_text())
+ expected_graph=graph([project_node,website_node]+[entity_page(d['url'],d['title'],d['description']) for d in discovery['documents']])
+ require(entities==expected_graph,'Aggregate entity graph differs from admitted metadata')
+entity_block=re.compile(r'<script type="application/ld\+json">([^<]*)</script>')
 require(all('property="og:url"' in f.read_text() for f in dist.rglob('*.html')),'Missing canonical social metadata')
 require(all(not any(marker in x.read_text() for marker in ('public frontend candidate','candidate public surface','this preview','shared editorial CMS','candidate information only')) for x in dist.rglob('*.html')),'Internal release wording in public output')
 require((dist/'styles.css').is_file(),'Local styles missing')
@@ -81,6 +96,14 @@ files=sorted(dist.rglob('*.html'));seen=set();titles=set();descriptions=set();bo
 for f in files:
  raw=f.read_text();p=Page();p.feed(raw);path=route(f);canonical='https://'+host+path
  require(p.canonical==[canonical],f'Wrong canonical {f}: {p.canonical}')
+ blocks=entity_block.findall(raw)
+ admitted=indexing and path in indexable
+ require(len(blocks)==int(admitted),'Unexpected or missing JSON-LD')
+ require(('<link rel="describedby" type="application/ld+json" href="/entities.jsonld">' in raw)==admitted,'Entity graph link mismatch')
+ if admitted:
+  require(entity_block.search(raw.split('</head>',1)[0]) is not None,'JSON-LD not in head')
+  require(json.loads(blocks[0])==graph([project_node,website_node,entity_page(canonical,p.title,p.desc[0])]),'Page graph differs from visible metadata')
+ require(not re.search(r'<(?:script|iframe|object|embed|form)\b|<[^>]+\s(?:on[a-z]+|style)\s*=',entity_block.sub('',raw),re.I),'Executable or inline content not admitted')
  require(('<link rel="describedby" href="/llms.txt">' in raw)==(indexing and path in indexable),'llms discovery link mismatch')
  if indexing and path in indexable:
   require(docs_by_url[canonical]['title']==p.title and docs_by_url[canonical]['description']==p.desc[0],'Discovery metadata differs from HTML')
