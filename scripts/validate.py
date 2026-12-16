@@ -43,14 +43,27 @@ require(required_headers<={h['key'] for rule in config['headers'] if not rule.ge
 require((dist/'sitemap.xml').is_file()==indexing,'Sitemap build environment mismatch')
 robots=(dist/'robots.txt').read_text()
 require(('Sitemap: https://'+host+'/sitemap.xml' in robots)==indexing,'Robots sitemap mismatch')
+search_agents=('Googlebot','bingbot','OAI-SearchBot','ChatGPT-User','Claude-SearchBot','Claude-User','PerplexityBot','Perplexity-User')
+expected_robots='User-agent: *\nAllow: /\n'+(('\n# Search and retrieval\n'+'\n'.join('User-agent: '+a for a in search_agents)+'\nAllow: /\n\nSitemap: https://'+host+'/sitemap.xml\n') if indexing else '')
+require(robots==expected_robots,'Unexpected crawler policy or training preference')
+require((dist/'llms.txt').is_file()==indexing and (dist/'discovery.json').is_file()==indexing,'Discovery release environment mismatch')
+if indexing:
+ discovery=json.loads((dist/'discovery.json').read_text())
+ require(set(discovery)=={'schema_version','origin','role','language','documents'} and discovery['schema_version']==1 and discovery['origin']=='https://'+host and discovery['role']==key and discovery['language']=='en','Discovery manifest identity mismatch')
+ require([d['url'] for d in discovery['documents']]==['https://'+host+p for p in policy['indexable_routes']],'Discovery route inventory mismatch')
+ require(all(set(d)=={'url','title','description','type'} and d['type']=='informational' for d in discovery['documents']),'Unexpected discovery metadata')
+ docs_by_url={d['url']:d for d in discovery['documents']}
+ llms=(dist/'llms.txt').read_text()
+ require(llms.startswith('# ') and '\n## Public pages\n' in llms,'Invalid llms format')
+ require(re.findall(r'\]\((https://[^)]+)\)',llms)==['https://'+host+p for p in policy['indexable_routes']],'llms route inventory mismatch')
 if indexing:
  ns={'s':'http://www.sitemaps.org/schemas/sitemap/0.9'}
  locs=[e.text for e in ET.parse(dist/'sitemap.xml').findall('s:url/s:loc',ns)]
  require(len(locs)==len(indexable) and set(locs)=={'https://'+host+p for p in indexable},'Sitemap must match exact indexable routes')
 require(policy['indexing'] is True,'Missing explicit index policy')
 require((dist/'favicon.svg').is_file() and (dist/'robots.txt').is_file(),'Missing local identity assets')
-require(all(f.suffix in ('.html','.css','.svg','.txt','.xml') for f in dist.rglob('*') if f.is_file()),'Unexpected public file type')
-expected_assets={'styles.css','favicon.svg','robots.txt'}|({'sitemap.xml'} if indexing else set())
+require(all(f.suffix in ('.html','.css','.svg','.txt','.xml','.json') for f in dist.rglob('*') if f.is_file()),'Unexpected public file type')
+expected_assets={'styles.css','favicon.svg','robots.txt'}|({'sitemap.xml','llms.txt','discovery.json'} if indexing else set())
 proof_key=os.environ.get('WAM_INDEXNOW_KEY','') if indexing else ''
 if proof_key:
  require(re.fullmatch(r'[A-Za-z0-9-]{8,128}',proof_key) is not None,'Invalid IndexNow proof configuration')
@@ -68,6 +81,9 @@ files=sorted(dist.rglob('*.html'));seen=set();titles=set();descriptions=set();bo
 for f in files:
  raw=f.read_text();p=Page();p.feed(raw);path=route(f);canonical='https://'+host+path
  require(p.canonical==[canonical],f'Wrong canonical {f}: {p.canonical}')
+ require(('<link rel="describedby" href="/llms.txt">' in raw)==(indexing and path in indexable),'llms discovery link mismatch')
+ if indexing and path in indexable:
+  require(docs_by_url[canonical]['title']==p.title and docs_by_url[canonical]['description']==p.desc[0],'Discovery metadata differs from HTML')
  require(p.robots==['index,follow' if indexing and path in indexable else 'noindex,follow'] and p.h1==1 and len(p.desc)==1 and bool(p.desc[0]) and bool(p.title),f'Page metadata {f}')
  require('content' in p.ids and 'lang="en"' in raw and p.css==['/styles.css'],f'Shell {f}')
  body=hashlib.sha256(raw.split('<main id="content">',1)[1].split('</main>',1)[0].encode()).hexdigest()
