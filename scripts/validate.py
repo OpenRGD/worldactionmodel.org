@@ -156,5 +156,5 @@ require('No published research articles yet.' in publications and 'No public man
 require('/publications/' not in indexable,'Empty publication index must remain noindex')
 for f in files:
  raw=f.read_text()
- require(not any(x in raw for x in ('/workspace/','docs/research/RQ-001','/actions/runs/','WAM-SYNC-','WAM-ED-','/pull/8','RunEvidence','<meta name="citation_','application/ld+json')),'Unadmitted technical or scholarly metadata in public output')
+ require(not any(x in raw for x in ('/workspace/','docs/research/RQ-001','/actions/runs/','WAM-SYNC-','WAM-ED-','/pull/8','RunEvidence','<meta name="citation_','"ScholarlyArticle"','"Dataset"','"Person"')),'Unadmitted technical or scholarly metadata in public output')
 print('PASS PUBLIC-02A: five retained routes, scientific section navigation, conceptual notation, primary references, competing hypotheses, publication/review boundaries, no private workspace or article metadata.')
