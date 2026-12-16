@@ -1,3 +1,4 @@
+import {crawlerPolicy,publicDiscovery} from './scripts/discovery.mjs';
 import {indexNowProof} from './scripts/indexnow-proof.mjs';
 // WAM public frontend v0.1 candidate. Locally owned; no shared runtime, CMS credentials or network fetch.
 import { writeFileSync, mkdirSync, rmSync, readFileSync } from 'node:fs';
@@ -18,6 +19,7 @@ export function site({key,dir,nav}){
  const publicIndexing=policy.indexing===true&&process.env.VERCEL_ENV==='production'&&process.env.VERCEL_GIT_COMMIT_REF==='main';
  const root=new URL('./dist/',dir); rmSync(root,{recursive:true,force:true}); mkdirSync(root,{recursive:true});
  const paths=new Set();
+ const metadata=new Map();
  function put(path,body){if(path.startsWith('/')||path.includes('..'))throw Error('Unsafe output');const out=new URL(path,root);mkdirSync(new URL('.',out),{recursive:true});writeFileSync(out,body)}
  function page(path,title,description,content){
   if(!path.startsWith('/')||!path.endsWith('/')||paths.has(path))throw Error('Duplicate or invalid route '+path);paths.add(path);
@@ -28,15 +30,18 @@ export function site({key,dir,nav}){
   const ecosystem=Object.entries(domains).map(([k,d])=>'<a href="'+d.host+'/"'+(k===key?' aria-current="true"':'')+'>'+esc(d.label)+'</a>').join('');
   const related=Object.entries(domains).filter(([k])=>k!==key).map(([k,d])=>'<a href="'+d.host+'/">'+esc(d.label+' / '+d.name)+'</a>').join('');
   const html='<!doctype html><html lang="en" data-site="'+key+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="'+robots+'"><title>'+esc(titleFull)+'</title><meta name="description" content="'+esc(description)+'"><link rel="canonical" href="'+canonical+'"><meta property="og:type" content="website"><meta property="og:title" content="'+esc(titleFull)+'"><meta property="og:description" content="'+esc(description)+'"><meta property="og:url" content="'+canonical+'"><meta property="og:site_name" content="'+esc(info.name)+'"><meta name="twitter:card" content="summary"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/styles.css"></head><body><a class="skip" href="#content">Skip to content</a><div class="ecosystem-bar"><div class="wrap"><span>WORLD ACTION MODELS</span><nav aria-label="WAM ecosystem">'+ecosystem+'<a href="https://italiarobotica.it/">Italia Robotica</a></nav></div></div><header class="masthead"><div class="wrap"><a class="brand" href="/">'+mark+'<span>'+esc(info.name)+'<small>'+esc(info.label)+'</small></span></a><nav class="nav" aria-label="Main navigation">'+links+'</nav></div></header><main id="content">'+content+'</main><footer class="footer"><div class="wrap footer-grid"><div><strong>'+esc(info.name)+'</strong><p>World Action Models · v0.1</p></div><div><strong>Explore the ecosystem</strong><nav aria-label="Related initiatives">'+related+'<a href="https://italiarobotica.it/">Italia Robotica</a></nav></div></div></footer></body></html>';
-  put(path.slice(1)+'index.html',html);
+  metadata.set(path,{title:titleFull,description});
+  put(path.slice(1)+'index.html',publicIndexing&&indexable.has(path)?html.replace('</head>','<link rel="describedby" href="/llms.txt"></head>'):html);
  }
  function finish(){
   if(paths.size!==policy.owned_routes.length||policy.owned_routes.some(p=>!paths.has(p)))throw Error('Output route mismatch');
   put('styles.css',css+researchCss);put('favicon.svg',mark.replace('aria-hidden="true"','xmlns="http://www.w3.org/2000/svg"'));
-  let robotsTxt='User-agent: *\nAllow: /\n';
+  const robotsTxt=crawlerPolicy(info.host,publicIndexing);
   if(publicIndexing){
    put('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+policy.indexable_routes.map(p=>'  <url><loc>'+esc(info.host+p)+'</loc></url>').join('\n')+'\n</urlset>\n');
-   robotsTxt+='Sitemap: '+info.host+'/sitemap.xml\n';
+   const discovery=publicDiscovery({origin:info.host,role:key,name:info.name,summary:"Original research on predictive action selection and experimental design. Research proposals are not confirmed results.",routes:policy.indexable_routes,metadata,indexing:publicIndexing});
+   put('llms.txt',discovery.llms);
+   put('discovery.json',discovery.json);
   }
   const proof=indexNowProof(publicIndexing);
   if(proof)put(proof.path,proof.body);
