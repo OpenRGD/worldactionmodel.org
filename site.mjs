@@ -1,3 +1,4 @@
+import {contentRevision,renderDistribution} from './scripts/distribution.mjs';
 import {entityGraph,safeJsonLd} from './scripts/entities.mjs';
 import {crawlerPolicy,publicDiscovery} from './scripts/discovery.mjs';
 import {indexNowProof} from './scripts/indexnow-proof.mjs';
@@ -31,8 +32,8 @@ export function site({key,dir,nav}){
   const ecosystem=Object.entries(domains).map(([k,d])=>'<a href="'+d.host+'/"'+(k===key?' aria-current="true"':'')+'>'+esc(d.label)+'</a>').join('');
   const related=Object.entries(domains).filter(([k])=>k!==key).map(([k,d])=>'<a href="'+d.host+'/">'+esc(d.label+' / '+d.name)+'</a>').join('');
   const html='<!doctype html><html lang="en" data-site="'+key+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="'+robots+'"><title>'+esc(titleFull)+'</title><meta name="description" content="'+esc(description)+'"><link rel="canonical" href="'+canonical+'"><meta property="og:type" content="website"><meta property="og:title" content="'+esc(titleFull)+'"><meta property="og:description" content="'+esc(description)+'"><meta property="og:url" content="'+canonical+'"><meta property="og:site_name" content="'+esc(info.name)+'"><meta name="twitter:card" content="summary"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/styles.css"></head><body><a class="skip" href="#content">Skip to content</a><div class="ecosystem-bar"><div class="wrap"><span>WORLD ACTION MODELS</span><nav aria-label="WAM ecosystem">'+ecosystem+'<a href="https://italiarobotica.it/">Italia Robotica</a></nav></div></div><header class="masthead"><div class="wrap"><a class="brand" href="/">'+mark+'<span>'+esc(info.name)+'<small>'+esc(info.label)+'</small></span></a><nav class="nav" aria-label="Main navigation">'+links+'</nav></div></header><main id="content">'+content+'</main><footer class="footer"><div class="wrap footer-grid"><div><strong>'+esc(info.name)+'</strong><p>World Action Models · v0.1</p></div><div><strong>Explore the ecosystem</strong><nav aria-label="Related initiatives">'+related+'<a href="https://italiarobotica.it/">Italia Robotica</a></nav></div></div></footer></body></html>';
-  metadata.set(path,{title:titleFull,description});
-  const semantic=publicIndexing&&indexable.has(path)?'<link rel="describedby" href="/llms.txt"><link rel="describedby" type="application/ld+json" href="/entities.jsonld"><script type="application/ld+json">'+safeJsonLd(entityGraph(key,[{url:canonical,title:titleFull,description}]))+'</script>':'';
+  metadata.set(path,{title:titleFull,description,content_sha256:contentRevision(titleFull,description,content)});
+  const semantic=publicIndexing&&indexable.has(path)?'<link rel="alternate" type="application/rss+xml" href="/rss.xml"><link rel="alternate" type="application/atom+xml" href="/atom.xml"><link rel="describedby" href="/llms.txt"><link rel="describedby" type="application/ld+json" href="/entities.jsonld"><script type="application/ld+json">'+safeJsonLd(entityGraph(key,[{url:canonical,title:titleFull,description}]))+'</script>':'';
   put(path.slice(1)+'index.html',semantic?html.replace('</head>',()=>semantic+'</head>'):html);
  }
  function finish(){
@@ -45,6 +46,8 @@ export function site({key,dir,nav}){
    put('llms.txt',discovery.llms);
    put('discovery.json',discovery.json);
    put('entities.jsonld',JSON.stringify(entityGraph(key,JSON.parse(discovery.json).documents),null,2)+'\n');
+   const distribution=renderDistribution({origin:info.host,home:info.host+'/',name:info.name,language:'en',indexing:publicIndexing,receipt:JSON.parse(readFileSync(new URL('./feed-observations.json',dir),'utf8')),documents:policy.indexable_routes.map(path=>({url:info.host+path,...metadata.get(path)}))});
+   put('rss.xml',distribution.rss);put('atom.xml',distribution.atom);put('distribution.json',distribution.json);
   }
   const proof=indexNowProof(publicIndexing);
   if(proof)put(proof.path,proof.body);
