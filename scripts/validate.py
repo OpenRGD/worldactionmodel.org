@@ -60,10 +60,39 @@ if indexing:
  ns={'s':'http://www.sitemaps.org/schemas/sitemap/0.9'}
  locs=[e.text for e in ET.parse(dist/'sitemap.xml').findall('s:url/s:loc',ns)]
  require(len(locs)==len(indexable) and set(locs)=={'https://'+host+p for p in indexable},'Sitemap must match exact indexable routes')
+require(all((dist/name).is_file()==indexing for name in ('rss.xml','atom.xml','distribution.json')),'Distribution release environment mismatch')
+feed_docs={}
+if indexing:
+ inventory=json.loads((dist/'distribution.json').read_text())
+ receipt=json.loads((root/'feed-observations.json').read_text())
+ require(set(inventory)=={'schema_version','origin','checkpoint_at','documents'} and inventory['schema_version']==1 and inventory['origin']=='https://'+host and inventory['checkpoint_at']==receipt['checkpoint_at'],'Distribution identity')
+ require([d['url'] for d in inventory['documents']]==['https://'+host+p for p in policy['indexable_routes']],'Distribution inventory differs from sitemap')
+ observed={r['url']:r for r in receipt['entries']}
+ for d in inventory['documents']:
+  require(set(d)=={'url','content_sha256','catalogued_at'} and re.fullmatch(r'[a-f0-9]{64}',d['content_sha256']),'Invalid distribution record')
+  old=observed.get(d['url'])
+  require(d['catalogued_at']==(old['catalogued_at'] if old and old['content_sha256']==d['content_sha256'] else None),'Stale catalogue receipt')
+  feed_docs[d['url']]=d
+ atom_ns={'a':'http://www.w3.org/2005/Atom'}
+ rss=ET.parse(dist/'rss.xml').getroot()
+ atom=ET.parse(dist/'atom.xml').getroot()
+ require(rss.tag=='rss' and rss.attrib=={'version':'2.0'} and atom.tag=='{http://www.w3.org/2005/Atom}feed','RSS or Atom format')
+ require(atom.findtext('a:id',namespaces=atom_ns)=='https://'+host+'/atom.xml' and atom.findtext('a:updated',namespaces=atom_ns)==receipt['checkpoint_at'],'Atom identity/date')
+ items=rss.findall('channel/item')
+ entries=atom.findall('a:entry',atom_ns)
+ expected_feed={u:d for u,d in feed_docs.items() if d['catalogued_at'] is not None}
+ require(len(items)==len(entries)==len(expected_feed),'Feed entry count')
+ require({e.findtext('link') for e in items}=={e.findtext('a:id',namespaces=atom_ns) for e in entries}==set(expected_feed),'Feed URL inventory')
+ for e in items:
+  u=e.findtext('link');d=docs_by_url[u]
+  require(e.findtext('guid')==u and e.findtext('title')==d['title'] and e.findtext('description')==d['description'] and e.find('pubDate') is None,'RSS metadata or false publication date')
+ for e in entries:
+  u=e.findtext('a:id',namespaces=atom_ns);d=docs_by_url[u]
+  require(e.findtext('a:title',namespaces=atom_ns)==d['title'] and e.findtext('a:summary',namespaces=atom_ns)==d['description'] and e.findtext('a:updated',namespaces=atom_ns)==expected_feed[u]['catalogued_at'] and e.find('a:published',atom_ns) is None,'Atom metadata or false publication date')
 require(policy['indexing'] is True,'Missing explicit index policy')
 require((dist/'favicon.svg').is_file() and (dist/'robots.txt').is_file(),'Missing local identity assets')
 require(all(f.suffix in ('.html','.css','.svg','.txt','.xml','.json','.jsonld') for f in dist.rglob('*') if f.is_file()),'Unexpected public file type')
-expected_assets={'styles.css','favicon.svg','robots.txt'}|({'sitemap.xml','llms.txt','discovery.json','entities.jsonld'} if indexing else set())
+expected_assets={'styles.css','favicon.svg','robots.txt'}|({'sitemap.xml','llms.txt','discovery.json','entities.jsonld','rss.xml','atom.xml','distribution.json'} if indexing else set())
 proof_key=os.environ.get('WAM_INDEXNOW_KEY','') if indexing else ''
 if proof_key:
  require(re.fullmatch(r'[A-Za-z0-9-]{8,128}',proof_key) is not None,'Invalid IndexNow proof configuration')
@@ -96,6 +125,11 @@ files=sorted(dist.rglob('*.html'));seen=set();titles=set();descriptions=set();bo
 for f in files:
  raw=f.read_text();p=Page();p.feed(raw);path=route(f);canonical='https://'+host+path
  require(p.canonical==[canonical],f'Wrong canonical {f}: {p.canonical}')
+ require(('<link rel="alternate" type="application/rss+xml" href="/rss.xml">' in raw)==(indexing and path in indexable) and ('<link rel="alternate" type="application/atom+xml" href="/atom.xml">' in raw)==(indexing and path in indexable),'Feed autodiscovery mismatch')
+ if indexing and path in indexable:
+  main_body=re.search(r'<main id="content"(?: tabindex="-1")?>([\s\S]*?)</main>',raw).group(1)
+  digest=hashlib.sha256(json.dumps([p.title,p.desc[0],main_body],ensure_ascii=False,separators=(',',':')).encode('utf-8')).hexdigest()
+  require(feed_docs[canonical]['content_sha256']==digest,'Distribution content digest mismatch')
  blocks=entity_block.findall(raw)
  admitted=indexing and path in indexable
  require(len(blocks)==int(admitted),'Unexpected or missing JSON-LD')

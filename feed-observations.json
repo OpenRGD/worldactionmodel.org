@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "origin": "https://worldactionmodel.org",
+  "checkpoint_at": "2026-12-17T10:16:00Z",
+  "entries": [
+    {
+      "url": "https://worldactionmodel.org/",
+      "content_sha256": "587b957b79423f4a8c5d4aeb2faee7c35c2f155afac524f9eb08cf964d8b456d",
+      "catalogued_at": "2026-12-17T10:16:00Z"
+    },
+    {
+      "url": "https://worldactionmodel.org/architecture/",
+      "content_sha256": "f9c1de51a2aa74f68b8d0c23665fbda16a92bff727085b70c42d9414b8fd8240",
+      "catalogued_at": "2026-12-17T10:16:00Z"
+    },
+    {
+      "url": "https://worldactionmodel.org/program/",
+      "content_sha256": "99b274ade7f58f2b9c4115d361fc81d9cd8cfbec0929a94a36a7ba98a7e697e8",
+      "catalogued_at": "2026-12-17T10:16:00Z"
+    },
+    {
+      "url": "https://worldactionmodel.org/governance/",
+      "content_sha256": "91b4d36b99cda2e993bf9086e754cfa018c05fb90721c27985fe29f67db65818",
+      "catalogued_at": "2026-12-17T10:16:00Z"
+    }
+  ]
+}
