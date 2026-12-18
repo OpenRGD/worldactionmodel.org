@@ -100,21 +100,47 @@ if proof_key:
  expected_assets.add(proof_file)
  require((dist/proof_file).is_file() and (dist/proof_file).read_bytes()==proof_key.encode('ascii'),'Missing or incorrect IndexNow proof')
 require({f.relative_to(dist).as_posix() for f in dist.rglob('*') if f.is_file() and f.suffix!='.html'}==expected_assets,'Unexpected public assets')
+# Reconstruct the expected graph independently from the admitted inventory.
 project_url='https://italiarobotica.it/ricerca/wam'
-project_id=project_url+'#project'
+guide_url='https://worldactionmodels.org/what-is-a-world-action-model/'
 website_id='https://'+host+'/#website'
 site_names={'research':'World Action Model','knowledge':'World Action Models','run':'wam.run'}
-project_node={'@id':project_id,'@type':'ResearchProject','name':'World Action Models','alternateName':'WAM','url':project_url,'subjectOf':[{'@id':u+'#webpage'} for u in ('https://worldactionmodel.org/','https://worldactionmodels.org/','https://wam.run/',project_url)]}
-website_node={'@id':website_id,'@type':'WebSite','url':'https://'+host+'/','name':site_names[key],'inLanguage':'en','about':{'@id':project_id}}
-def entity_page(url,title,description):
- return {'@id':url+'#webpage','@type':'WebPage','url':url,'name':title,'description':description,'inLanguage':'en','isPartOf':{'@id':website_id},'about':{'@id':project_id}}
-def graph(nodes):
+project={'@id':project_url+'#project'}
+concept={'@id':guide_url+'#term'}
+landings=('https://worldactionmodel.org/','https://worldactionmodels.org/','https://wam.run/',project_url)
+project_node={**project,'@type':'ResearchProject','name':'World Action Models','alternateName':'WAM',
+ 'url':project_url,'keywords':concept,'subjectOf':[{'@id':u+'#webpage'} for u in landings]}
+concept_node={**concept,'@type':'DefinedTerm','name':'World Action Model','alternateName':'WAM',
+ 'url':guide_url,'mainEntityOfPage':{'@id':guide_url+'#webpage'}}
+website_node={'@id':website_id,'@type':'WebSite','url':'https://'+host+'/','name':site_names[key],
+ 'inLanguage':'en','about':project if key=='research' else concept}
+def expected_topics(path):
+ if path=='/':return [project,concept]
+ if key=='knowledge':return [concept]
+ if key=='research':return [project] if path=='/governance/' else [project,concept]
+ if path=='/reproducibility/':return [project,concept]
+ return [concept] if path in ('/protocol/','/inference/','/benchmarking/') else [project]
+
+def entity_graph(documents):
+ nodes=[project_node,concept_node,website_node]
+ for d in documents:
+  url=d['url']
+  page={'@id':url+'#webpage','@type':'WebPage','url':url,'name':d['title'],'description':d['description'],
+        'inLanguage':'en','isPartOf':{'@id':website_id},'about':expected_topics(urlparse(url).path)}
+  nodes.append(page)
  return {'@context':'https://schema.org','@graph':nodes}
+
+entity_headers={h['key'].lower():h['value'] for rule in config['headers']
+                if rule['source']=='/entities.jsonld' for h in rule['headers']}
+require(entity_headers.get('x-robots-tag')=='noindex, follow' and
+        entity_headers.get('content-type','').split(';')[0]=='application/ld+json','Entity headers')
+require(any("script-src 'none'" in h['value'].split('; ') for rule in config['headers']
+            if rule['source']=='/(.*)' and not rule.get('missing')
+            for h in rule['headers'] if h['key']=='Content-Security-Policy'),'Inert scripts only')
 require((dist/'entities.jsonld').is_file()==indexing,'Entity graph release environment mismatch')
 if indexing:
  entities=json.loads((dist/'entities.jsonld').read_text())
- expected_graph=graph([project_node,website_node]+[entity_page(d['url'],d['title'],d['description']) for d in discovery['documents']])
- require(entities==expected_graph,'Aggregate entity graph differs from admitted metadata')
+ require(entities==entity_graph(discovery['documents']),'Aggregate entity graph differs from admitted metadata')
 entity_block=re.compile(r'<script type="application/ld\+json">([^<]*)</script>')
 require(all('property="og:url"' in f.read_text() for f in dist.rglob('*.html')),'Missing canonical social metadata')
 require(all(not any(marker in x.read_text() for marker in ('public frontend candidate','candidate public surface','this preview','shared editorial CMS','candidate information only')) for x in dist.rglob('*.html')),'Internal release wording in public output')
@@ -136,7 +162,8 @@ for f in files:
  require(('<link rel="describedby" type="application/ld+json" href="/entities.jsonld">' in raw)==admitted,'Entity graph link mismatch')
  if admitted:
   require(entity_block.search(raw.split('</head>',1)[0]) is not None,'JSON-LD not in head')
-  require(json.loads(blocks[0])==graph([project_node,website_node,entity_page(canonical,p.title,p.desc[0])]),'Page graph differs from visible metadata')
+  inline=json.loads(blocks[0])
+  require(inline==entity_graph([{'url':canonical,'title':p.title,'description':p.desc[0]}]),'Page graph differs from visible metadata')
  require(not re.search(r'<(?:script|iframe|object|embed|form)\b|<[^>]+\s(?:on[a-z]+|style)\s*=',entity_block.sub('',raw),re.I),'Executable or inline content not admitted')
  require(('<link rel="describedby" href="/llms.txt">' in raw)==(indexing and path in indexable),'llms discovery link mismatch')
  if indexing and path in indexable:
