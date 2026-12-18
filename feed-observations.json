@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "origin": "https://worldactionmodel.org",
-  "checkpoint_at": "2026-12-17T10:16:00Z",
+  "checkpoint_at": "2026-12-18T12:51:41Z",
   "entries": [
     {
       "url": "https://worldactionmodel.org/",
@@ -15,8 +15,8 @@
     },
     {
       "url": "https://worldactionmodel.org/program/",
-      "content_sha256": "99b274ade7f58f2b9c4115d361fc81d9cd8cfbec0929a94a36a7ba98a7e697e8",
-      "catalogued_at": "2026-12-17T10:16:00Z"
+      "content_sha256": "5ac0ec94fd43476ed2bddb1c1587780bb14ec4feb48d3b47666c4c40060e2a03",
+      "catalogued_at": "2026-12-18T12:51:41Z"
     },
     {
       "url": "https://worldactionmodel.org/governance/",
