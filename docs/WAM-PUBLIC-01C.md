@@ -1,0 +1,3 @@
+# WAM-PUBLIC-01C — Informational public v0.1
+
+Release only the original informational routes in site-policy.json. No manuscripts, registry records, private evidence, API, model access or shared CMS implementation included. Indexing remains deliberately false and no sitemap is emitted pending editorial/title/SEO acceptance (PUBLIC-01D); do not remove preview protection. Roll back to previous production deployment if smoke checks fail. Production and custom domain availability must be verified separately. Full editorial review, rights, authenticated CMS admission and delivery remain independent.

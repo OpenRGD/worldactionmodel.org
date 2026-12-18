@@ -7,30 +7,19 @@
     "/",
     "/architecture/",
     "/program/",
-    "/governance/",
-    "/research/",
-    "/research/h-001/",
-    "/research/h-002/",
-    "/research/p-001/",
-    "/research/sources/",
-    "/research/w-001/",
-    "/research/o-001/",
-    "/research/c-001/",
-    "/research/ra-001/",
-    "/research/dc-001/",
-    "/research/ei-001/",
-    "/research/vp-001/",
-    "/research/rs-001/",
-    "/research/h-001/v0.1.1/",
-    "/research/p-001/v0.2.0/",
-    "/research/freeze-readiness/",
-    "/research/prd-001/",
-    "/research/peu-001/"
+    "/publications/",
+    "/governance/"
   ],
   "peer_hosts": [
     "worldactionmodels.org",
     "wam.run"
   ],
-  "release_state": "foundation-preview",
-  "indexing": false
+  "release_state": "public-informational-v0.1-seo",
+  "indexing": true,
+  "indexable_routes": [
+    "/",
+    "/architecture/",
+    "/program/",
+    "/governance/"
+  ]
 }
