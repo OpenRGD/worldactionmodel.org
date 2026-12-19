@@ -1,3 +1,13 @@
+> **SYNC-07C · Technical integration review. Scientific work and publication remain on hold.**
+> The public entrypoint retains five routes and four indexable pages in production.
+> Use the isolated static check in `scripts/test_research_context.py` for the
+> 22-route technical build and 25-page workspace. It requires the retained
+> draft objects. Run neither the old renderer nor the nine-job technical
+> workflow against the public root. The exact technical README, workflow
+> and package 0.1.10 are preserved in the original draft at 95fd368f.
+> The historical text below does not establish current deployment status.
+> Scientific holds and WORKSPACE-01G remain unchanged.
+
 # worldactionmodel.org — WAM-001A.3 (v0.1.2)
 
 **Original research.** Original research hypotheses, architecture, program and governance. This is a standalone foundation preview, not a released product or deployed service. All inherited scientific records are provisional; source and artifact license re-audit remains pending.

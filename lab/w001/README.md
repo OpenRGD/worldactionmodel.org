@@ -1,0 +1,3 @@
+# W-001 / O-001 public conformance lab
+Run: python3 lab/w001/test_conformance.py (Python 3.9+, standard library).
+Forward world and independent-expression oracle are reference fixtures, not trained models or an execution product. Both implement the same candidate design; same authoring workflow, no independent human review. See docs/research/RQ-001/W-001-v0.1.0.md and O-001-v0.1.0.md. No network, external data, sealed test seeds, full dataset generation, paid compute or hardware. Do not run these implementations as a model's policy. Full family/split generator, custodian isolation, provenance manifests, model implementation, training and protocol registration remain pending. No lab code is included in static site output. No study results or RunEvidence.

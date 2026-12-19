@@ -1,0 +1,2 @@
+# DFP-001 engineering feasibility
+Run python3 lab/packed/test_packed.py, python3 lab/packed/dfp_scale.py, python3 lab/packed/dfp_run.py on the existing DNK Linux x86-64 CPython 3.14.4 CI runtime with preinstalled GCC. No installation. Historical PEU replay only, exact binary64 packed tables, physical-index gather and unchanged DNK kernel, no new scientific data or decision. Temporary native binary/arrays removed. Full-count abstract capacity probe is not training. See DFP-001 for limits; no freeze or shared change.

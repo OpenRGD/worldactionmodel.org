@@ -11,8 +11,14 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: "22"
+      - name: Require retained history for the isolated presentation checks
+        run: git merge-base --is-ancestor 95fd368f3a5e20d19d82f4b0d0d51d4cb1b212b9 HEAD
       - run: node --version && python3 --version
       - run: npm test
+      - name: Isolated technical presentation and workspace checks
+        timeout-minutes: 8
+        run: python3 -X utf8 scripts/test_research_context.py --workspace-browser

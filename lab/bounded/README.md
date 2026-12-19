@@ -1,0 +1,2 @@
+# BTR-001 engineering-only
+Run python3 lab/bounded/test_bounded.py, python3 lab/bounded/btr_scale.py, python3 lab/bounded/btr_run.py on the existing Linux x86-64 EI-001 CI environment. Historical PEU replay only, zero new families, no outcome scoring. Exact lazy fit and short resident-session diagnostics, abstract full-count spool/index probe not actual full training. Temporary files local and removed, unchanged shared budgets/owners. See BTR-001 for ceilings and unresolved scientific gates.
